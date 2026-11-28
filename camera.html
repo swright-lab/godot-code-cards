@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Card: Camera2D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --run:rgba(244,157,44,.22); --sel:rgba(23,163,152,.28);
+  --arena:#EAF4F2; --arena-grid:#D4E6E2; --player:#1E2A5A; --arrow:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+    --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+  --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+/* Code */
+.code{background:var(--code-bg);border-radius:12px;padding:12px 0;overflow-x:auto;font:15px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.line{display:flex;width:100%;min-width:max-content;border:0;background:transparent;color:var(--code-ink);font:inherit;text-align:left;padding:0 16px 0 0;cursor:pointer;border-left:4px solid transparent}
+.line .no{width:3em;flex:none;text-align:right;padding-right:14px;color:var(--code-dim);user-select:none}
+.line .tx{white-space:pre}
+.line:hover{background:rgba(255,255,255,.05)}
+.line:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.line.run{background:var(--run);border-left-color:var(--orange)}
+.line.sel{background:var(--sel);border-left-color:var(--teal)}
+.line.off .tx{color:var(--code-dim);text-decoration:line-through}
+.line.blank{cursor:default}
+.kw{color:var(--code-kw)} .num{color:var(--code-num)} .cm{color:var(--code-dim);font-style:italic} .ty{color:#B9A2F0}
+.note{margin-top:14px;border-left:4px solid var(--teal);padding:4px 0 4px 14px;min-height:96px}
+.note .which{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px}
+.note p{margin:0}
+.hint{color:var(--ink-soft);font-size:.92rem;margin:10px 0 0}
+/* Sandbox */
+.arena-wrap{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--arena);outline:none;border:2px solid var(--rule)}
+canvas:focus-visible{border-color:var(--teal)}
+.focus-tip{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:.9rem;color:var(--ink-soft);pointer-events:none}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.readout div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.readout b{display:block;font:600 1.05rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:.82rem;color:var(--ink-soft)}
+.controls{display:grid;gap:12px}
+label.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.speedval{font:600 1rem "JetBrains Mono",monospace;min-width:3.5ch;text-align:right}
+.breaks{border:2px dashed var(--magenta);border-radius:12px;padding:10px 12px}
+.breaks h3{margin:0 0 6px;font-size:1rem;color:var(--magenta)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.tog input{margin-top:5px;accent-color:var(--magenta);width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.btn:focus-visible,.pad button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px;margin-left:auto}
+.pad button{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;font-size:1.1rem;cursor:pointer;touch-action:none}
+.pad button.on{background:var(--orange);border-color:var(--orange);color:#1E2A5A}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* Lower */
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tree{font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.tree div{white-space:pre}
+.tree .off{text-decoration:line-through;color:var(--ink-soft)}
+.tree .t{color:var(--ink-soft)}
+.wire{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:14px "JetBrains Mono",monospace;margin:0 0 12px;padding:8px 12px;border-radius:10px;border:2px solid var(--teal)}
+.wire.off{border-style:dashed;border-color:var(--magenta);color:var(--ink-soft)}
+.wire.off .arrowtx{text-decoration:line-through}
+.log{font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:10px 12px;height:150px;overflow-y:auto;margin:12px 0 0}
+.log .em{color:var(--code-num)} .log .bad{color:#FF8DB0} .log .dim{color:var(--code-dim)}
+.line.fire{background:var(--run);border-left-color:var(--orange)}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+.line.err{background:rgba(224,68,124,.28);border-left-color:var(--magenta)}
+.vars table{width:100%;border-collapse:collapse;font-size:.95rem}
+.vars th{text-align:left;font-size:.82rem;color:var(--ink-soft);font-weight:700;border-bottom:1px solid var(--rule);padding:4px 6px}
+.vars td{padding:5px 6px;border-bottom:1px solid var(--rule)}
+.vars{background:var(--bg);border-radius:10px;padding:8px 10px;min-height:90px;overflow-x:auto}
+.scope{font-size:.75rem;color:var(--ink-soft)}
+.now{border-left:4px solid var(--orange);padding:4px 0 4px 12px;margin:12px 0;min-height:52px}
+.stack{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px;min-height:1.2em}
+.log{height:auto;min-height:90px;max-height:180px}
+.bad{color:var(--magenta)} .log .bad{color:#FF8DB0}
+.dim{color:var(--ink-soft)} .log .dim{color:var(--code-dim)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.pos{font:600 .85rem "JetBrains Mono",monospace;color:var(--ink-soft);margin-left:auto}
+h3.sub{font-size:.95rem;margin:14px 0 6px}
+
+.insp{background:var(--bg);border-radius:10px;padding:6px 12px}
+.prop{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.prop:last-child{border-bottom:0}
+#map{display:block;width:100%;height:auto;border-radius:10px;border:2px solid var(--rule)}
+#view{background:#4D4D4D}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How the camera follows the player</h1>
+    <p class="src">Zenva Intro to Godot 4 · Cameras lesson and Coin Collector Part 3 · <code>Camera2D</code> · <span class="nav"><a href="index.html">All code cards</a></span></p>
+  </header>
+  <div class="grid">
+    <section class="panel" aria-labelledby="treeh">
+      <h2 id="treeh">The scene</h2>
+      <div class="tree" id="tree" aria-label="Scene tree"></div>
+      <h3 class="sub">Inspector: Camera2D</h3>
+      <div class="insp" id="insp"></div>
+      <div class="note" aria-live="polite" id="note"><p class="which">Pick a node or property</p><p>Select anything in the scene tree or Inspector to see what it does. The switches on the right change these values, just as clicking in Godot would.</p></div>
+    </section>
+    <section class="panel" aria-labelledby="sandh">
+      <h2 id="sandh">Try it</h2>
+      <p class="hint" style="margin:0 0 6px">What the player sees when the game runs:</p>
+      <div class="arena-wrap">
+        <canvas id="view" width="480" height="270" tabindex="0" aria-label="Game view. Click here, then use the arrow keys to move the player."></canvas>
+        <div class="focus-tip" id="tip">Click here, then use the arrow keys</div>
+      </div>
+      <p class="hint" style="margin:10px 0 6px">The whole level, with the camera's view outlined. Grey on screen means the camera is showing space outside the level, as Godot does.</p>
+      <canvas id="map" width="480" height="180" aria-label="Map of the whole level showing the camera rectangle."></canvas>
+      <div class="controls" style="margin-top:12px">
+        <label class="slider">zoom <input type="range" id="zoom" min="0.5" max="3" step="0.25" value="1"><span class="speedval" id="zoomval">1.0</span></label>
+        <div class="breaks"><h3>Change it on purpose</h3>
+          <label class="tog"><input type="checkbox" id="unparent"><span>Move Camera2D out from under Player</span></label>
+          <label class="tog"><input type="checkbox" id="disable"><span>Turn off <b>Enabled</b> on the camera</span></label>
+          <label class="tog"><input type="checkbox" id="smooth"><span>Turn on <b>Position Smoothing</b></span></label>
+        </div>
+        <div class="row"><button class="btn ghost" id="resetBtn">Reset player</button>
+          <div class="pad" aria-label="On-screen arrow keys">
+            <button class="u" data-k="ArrowUp" aria-label="Up">↑</button><button class="l" data-k="ArrowLeft" aria-label="Left">←</button>
+            <button class="d" data-k="ArrowDown" aria-label="Down">↓</button><button class="r" data-k="ArrowRight" aria-label="Right">→</button></div></div>
+      </div>
+    </section>
+  </div>
+  <div class="lower">
+    <section class="panel"><h2>Use this card when…</h2><ul>
+      <li>The player walks off the screen</li>
+      <li>The camera is stuck in one spot</li>
+      <li>The game shows the top-left corner of the level instead of the player</li>
+      <li>Zoom goes the opposite way from a tutorial or AI answer</li></ul>
+      <p class="hint">Older Godot 3 tutorials (and AI trained on them) use <b>Current</b> instead of <b>Enabled</b>, and their zoom works backwards. Check which version an answer is for.</p>
+      <p class="hint">See what this looks like in the real Godot Scene dock: <a href="spot-the-problem.html#p1" style="color:var(--ink);font-weight:700">Spot the problem, Problem 1</a>.</p></section>
+    <section class="panel"><h2>Predict, then test</h2>
+      <p style="margin:0">Set zoom to 0.5. Will you see <i>more</i> of the level or <i>less</i>? Decide, then drag the slider.</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="ansBtn" aria-expanded="false" aria-controls="ans">Show the answer</button></div>
+      <div class="answer" id="ans" hidden><b>More.</b> In Godot 4, zoom above 1 moves closer and below 1 moves farther away. Zenva's 1.5 zooms in. Godot 3 worked the opposite way, which is why older answers disagree.</div></section>
+    <section class="panel"><h2>Still stuck? Ask AI to explain</h2>
+      <p class="prompt" id="prompt">I'm learning Godot 4 (not Godot 3). Explain this concept in beginner-friendly language, ask me one question to check my understanding, and give me a hint without writing the complete solution: how a Camera2D follows the player when it is a child node, and what the Enabled and Zoom properties do. Use Godot 4 property names. If you show a different way to do something, say whether it works exactly the same or how it differs.</p>
+      <p class="hint" style="margin:0 0 10px">Your current scene tree and camera settings are added to the end when you copy.</p>
+      <div class="row"><button class="btn" id="copyBtn">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div></section>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S={unparent:false,disable:false,smooth:false,zoom:1};
+const NOTES={
+ main:'<p class="which">Main (Node2D)</p><p>The root of the level scene. Everything in the game is inside it.</p>',
+ player:'<p class="which">Player (CharacterBody2D)</p><p>The node your movement script is on. Any child of Player moves wherever Player moves.</p>',
+ cam:'<p class="which">Camera2D</p><p>Decides which part of the level shows on screen. As a child of Player, it rides along, so the player stays centered. Moved out from under Player, it stays at its own position, and the player can walk off screen.<br><br><b>One exception:</b> a Camera2D ignores its parent\'s rotation by default (the <b>Ignore Rotation</b> property), so the view stays level even if the player spins.</p>',
+ coins:'<p class="which">Coins</p><p>Coin instances spread across the level. The level is bigger than the screen, which is why a camera is needed.</p>',
+ enabled:'<p class="which">Enabled</p><p>Turns this camera on. With no enabled camera, Godot shows the level from its top-left corner (position 0, 0) and nothing follows the player.<br><br><b>More than one camera?</b> If several cameras are enabled, Godot uses the first one in the scene tree. In code, <code>make_current()</code> makes one specific camera take over. With only one camera, <code>enabled = true</code> and <code>make_current()</code> do the same thing.<br><br><b>Godot 3 name:</b> older tutorials call this <b>Current</b>.</p>',
+ zoom:'<p class="which">Zoom</p><p>In Godot 4, values above 1 move closer (you see less); values below 1 move farther (you see more). Zenva sets (1.5, 1.5). Zoom (0.5, 0.5) shows twice as wide and twice as tall, about four times as much of the level.<br><br><b>Watch out:</b> Godot 3 worked the opposite way.</p>',
+ smoothing:'<p class="which">Position Smoothing</p><p>Makes the camera glide after the player instead of snapping to it. <b>Speed</b> sets how quickly it catches up; the default is 5.</p>'};
+function renderTree(){
+ const camLine='<button class="nodebtn" data-n="cam">Camera2D</button>';
+ $('tree').innerHTML='<div><button class="nodebtn" data-n="main">Main <span class="t">(Node2D)</span></button></div>'+
+  '<div>├─ <button class="nodebtn" data-n="player">Player <span class="t">(CharacterBody2D)</span></button></div>'+
+  (S.unparent?'':'<div>│  └─ '+camLine+'</div>')+
+  '<div>'+(S.unparent?'├─':'└─')+' <button class="nodebtn" data-n="coins">Coins <span class="t">(5 instances)</span></button></div>'+
+  (S.unparent?'<div>└─ '+camLine+' <span class="t">(at 0, 0)</span></div>':'');
+ $('insp').innerHTML='<div class="prop"><button class="nodebtn" data-n="enabled">Enabled</button><span>'+(S.disable?'☐ Off':'☑ On')+'</span></div>'+
+  '<div class="prop"><button class="nodebtn" data-n="zoom">Zoom</button><span><code>('+S.zoom.toFixed(2)+', '+S.zoom.toFixed(2)+')</code></span></div>'+
+  '<div class="prop"><button class="nodebtn" data-n="smoothing">Position Smoothing</button><span>'+(S.smooth?'☑ On · Speed 5':'☐ Off')+'</span></div>';
+ document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>$('note').innerHTML=NOTES[b.dataset.n]));
+}
+const show=k=>$('note').innerHTML=NOTES[k];
+$('unparent').addEventListener('change',e=>{S.unparent=e.target.checked;renderTree();show('cam');});
+$('disable').addEventListener('change',e=>{S.disable=e.target.checked;renderTree();show('enabled');});
+$('smooth').addEventListener('change',e=>{S.smooth=e.target.checked;renderTree();show('smoothing');});
+$('zoom').addEventListener('input',e=>{S.zoom=+e.target.value;$('zoomval').textContent=S.zoom.toFixed(2).replace(/0$/,'');renderTree();show('zoom');});
+renderTree();
+// input
+const keys={ArrowUp:false,ArrowDown:false,ArrowLeft:false,ArrowRight:false};
+const view=$('view'),vc=view.getContext('2d'),map=$('map'),mc=map.getContext('2d'),tip=$('tip');
+view.addEventListener('keydown',e=>{if(e.key in keys){keys[e.key]=true;e.preventDefault();}});
+view.addEventListener('keyup',e=>{if(e.key in keys){keys[e.key]=false;e.preventDefault();}});
+view.addEventListener('focus',()=>tip.hidden=true);view.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;tip.hidden=false;});
+view.addEventListener('pointerdown',()=>view.focus());
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on');};const off=()=>{keys[k]=false;b.classList.remove('on');};
+ b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off));});
+// world: 1440 x 540 level; screen 480 x 270
+const WW=1440,WH=540,VW=480,VH=270,SP=180;
+const COINS=[[200,120],[520,400],[860,150],[1150,420],[1330,90]];
+let px=240,py=270,cx=240,cy=270;
+$('resetBtn').addEventListener('click',()=>{px=240;py=270;});
+function update(dt){
+ let vx=0,vy=0;if(keys.ArrowRight)vx+=SP;if(keys.ArrowLeft)vx-=SP;if(keys.ArrowUp)vy-=SP;if(keys.ArrowDown)vy+=SP;
+ px=Math.max(14,Math.min(WW-14,px+vx*dt));py=Math.max(14,Math.min(WH-14,py+vy*dt));
+ const tx=S.unparent?0:px,ty=S.unparent?0:py;
+ if(S.smooth){const f=Math.min(1,5*dt);cx+=(tx-cx)*f;cy+=(ty-cy)*f;}else{cx=tx;cy=ty;}
+}
+let col={};function rc(){const s=getComputedStyle(document.documentElement);['--arena','--arena-grid','--player','--orange','--ink-soft','--teal','--magenta','--rule'].forEach(k=>col[k]=s.getPropertyValue(k).trim());}
+rc();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rc);
+function viewRect(){
+ if(S.disable)return{x:0,y:0,w:VW,h:VH};
+ const w=VW/S.zoom,h=VH/S.zoom;return{x:cx-w/2,y:cy-h/2,w,h};
+}
+function drawWorld(ctx){
+ ctx.fillStyle=col['--arena'];ctx.fillRect(0,0,WW,WH);
+ ctx.strokeStyle=col['--arena-grid'];ctx.lineWidth=2;
+ for(let x=60;x<WW;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WH);ctx.stroke();}
+ for(let y=60;y<WH;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(WW,y);ctx.stroke();}
+ ctx.strokeStyle=col['--ink-soft'];ctx.lineWidth=4;ctx.strokeRect(2,2,WW-4,WH-4);
+ ctx.fillStyle=col['--orange'];COINS.forEach(c=>{ctx.beginPath();ctx.arc(c[0],c[1],13,0,7);ctx.fill();});
+ ctx.fillStyle=col['--ink-soft'];ctx.font='bold 22px "Atkinson Hyperlegible",sans-serif';ctx.fillText('(0, 0)',10,30);
+ ctx.fillStyle=col['--player'];ctx.beginPath();ctx.roundRect(px-14,py-14,28,28,6);ctx.fill();
+}
+function draw(){
+ const r=viewRect();
+ vc.setTransform(1,0,0,1,0,0);vc.fillStyle='#4D4D4D';vc.fillRect(0,0,VW,VH);
+ const s=VW/r.w;vc.setTransform(s,0,0,s,-r.x*s,-r.y*s);drawWorld(vc);vc.setTransform(1,0,0,1,0,0);
+ const k=map.width/WW;mc.setTransform(k,0,0,k,0,0);drawWorld(mc);
+ mc.strokeStyle=col['--magenta'];mc.lineWidth=6;mc.setLineDash([18,10]);mc.strokeRect(r.x,r.y,r.w,r.h);mc.setLineDash([]);
+ if(!S.disable){mc.fillStyle=col['--magenta'];mc.beginPath();mc.arc(cx,cy,9,0,7);mc.fill();}
+ mc.setTransform(1,0,0,1,0,0);
+}
+let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+const ansBtn=$('ansBtn'),ans=$('ans');ansBtn.addEventListener('click',()=>{const o=ans.hidden;ans.hidden=!o;ansBtn.setAttribute('aria-expanded',o);ansBtn.textContent=o?'Hide the answer':'Show the answer';});
+$('copyBtn').addEventListener('click',async()=>{const st=$('copyStatus');
+ const tree='Main (Node2D)\n'+(S.unparent?'├─ Player (CharacterBody2D)\n├─ Coins\n└─ Camera2D':'├─ Player (CharacterBody2D)\n│  └─ Camera2D\n└─ Coins');
+ const props='Camera2D: Enabled '+(S.disable?'off':'on')+', Zoom ('+S.zoom+', '+S.zoom+'), Position Smoothing '+(S.smooth?'on':'off');
+ try{await navigator.clipboard.writeText($('prompt').textContent+'\n\nMy scene tree:\n'+tree+'\n'+props);st.textContent='Copied with your scene';}catch(e){st.textContent='Select the text above and copy it';}});
+</script>
+</body>
+</html>

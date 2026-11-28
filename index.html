@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Godot Code Cards</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --run:rgba(244,157,44,.22); --sel:rgba(23,163,152,.28);
+  --arena:#EAF4F2; --arena-grid:#D4E6E2; --player:#1E2A5A; --arrow:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+    --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+  --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+/* Code */
+.code{background:var(--code-bg);border-radius:12px;padding:12px 0;overflow-x:auto;font:15px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.line{display:flex;width:100%;min-width:max-content;border:0;background:transparent;color:var(--code-ink);font:inherit;text-align:left;padding:0 16px 0 0;cursor:pointer;border-left:4px solid transparent}
+.line .no{width:3em;flex:none;text-align:right;padding-right:14px;color:var(--code-dim);user-select:none}
+.line .tx{white-space:pre}
+.line:hover{background:rgba(255,255,255,.05)}
+.line:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.line.run{background:var(--run);border-left-color:var(--orange)}
+.line.sel{background:var(--sel);border-left-color:var(--teal)}
+.line.off .tx{color:var(--code-dim);text-decoration:line-through}
+.line.blank{cursor:default}
+.kw{color:var(--code-kw)} .num{color:var(--code-num)} .cm{color:var(--code-dim);font-style:italic} .ty{color:#B9A2F0}
+.note{margin-top:14px;border-left:4px solid var(--teal);padding:4px 0 4px 14px;min-height:96px}
+.note .which{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px}
+.note p{margin:0}
+.hint{color:var(--ink-soft);font-size:.92rem;margin:10px 0 0}
+/* Sandbox */
+.arena-wrap{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--arena);outline:none;border:2px solid var(--rule)}
+canvas:focus-visible{border-color:var(--teal)}
+.focus-tip{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:.9rem;color:var(--ink-soft);pointer-events:none}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.readout div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.readout b{display:block;font:600 1.05rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:.82rem;color:var(--ink-soft)}
+.controls{display:grid;gap:12px}
+label.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.speedval{font:600 1rem "JetBrains Mono",monospace;min-width:3.5ch;text-align:right}
+.breaks{border:2px dashed var(--magenta);border-radius:12px;padding:10px 12px}
+.breaks h3{margin:0 0 6px;font-size:1rem;color:var(--magenta)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.tog input{margin-top:5px;accent-color:var(--magenta);width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.btn:focus-visible,.pad button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px;margin-left:auto}
+.pad button{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;font-size:1.1rem;cursor:pointer;touch-action:none}
+.pad button.on{background:var(--orange);border-color:var(--orange);color:#1E2A5A}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* Lower */
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tree{font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.tree div{white-space:pre}
+.tree .off{text-decoration:line-through;color:var(--ink-soft)}
+.tree .t{color:var(--ink-soft)}
+.wire{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:14px "JetBrains Mono",monospace;margin:0 0 12px;padding:8px 12px;border-radius:10px;border:2px solid var(--teal)}
+.wire.off{border-style:dashed;border-color:var(--magenta);color:var(--ink-soft)}
+.wire.off .arrowtx{text-decoration:line-through}
+.log{font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:10px 12px;height:150px;overflow-y:auto;margin:12px 0 0}
+.log .em{color:var(--code-num)} .log .bad{color:#FF8DB0} .log .dim{color:var(--code-dim)}
+.line.fire{background:var(--run);border-left-color:var(--orange)}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+
+.idx{width:100%;border-collapse:collapse;font-size:1rem}
+.idx th{text-align:left;font-size:.85rem;color:var(--ink-soft);border-bottom:2px solid var(--ink);padding:6px 8px}
+.idx td{padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.idx a,.cards a{color:var(--ink);font-weight:700}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.cards li{display:grid;grid-template-columns:2.2em 1fr;gap:4px 10px;align-items:baseline}
+.cards .n{font:600 1rem "JetBrains Mono",monospace;color:var(--teal)}
+.cards .d{grid-column:2;color:var(--ink-soft);font-size:.93rem}
+.hubgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.hubgrid{grid-template-columns:1fr}}
+.tw{overflow-x:auto}
+</style></head><body><div class="wrap">
+<header><h1>Godot code cards</h1><p class="src">For Zenva Intro to Godot 4 · Godot 4.5</p></header>
+<div class="hubgrid">
+<section class="panel"><h2>What's going wrong in my code or camera?</h2><p class="hint" style="margin:0 0 10px">Find your problem, open the card, and turn on the switch listed. If the card's sandbox breaks the same way your game does, you've found the cause.</p>
+<div class="tw"><table class="idx"><thead><tr><th>Problem</th><th>Card</th><th>Switch to try</th></tr></thead><tbody><tr><td>The player doesn't move at all</td><td><a href="movement.html" target="_blank" rel="noopener">Player movement</a></td><td>Delete move_and_slide()</td></tr><tr><td>The player keeps sliding or speeds up forever</td><td><a href="movement.html" target="_blank" rel="noopener">Player movement</a></td><td>Delete the velocity reset</td></tr><tr><td>The player walks through a coin and nothing happens</td><td><a href="coin.html" target="_blank" rel="noopener">Collecting a coin</a></td><td>Delete the CollisionShape2D, then try Disconnect the signal</td></tr><tr><td>The coin doesn't disappear</td><td><a href="coin.html" target="_blank" rel="noopener">Collecting a coin</a></td><td>Delete queue_free()</td></tr><tr><td>Coins vanish the moment I press Play</td><td><a href="coin.html" target="_blank" rel="noopener">Collecting a coin</a></td><td>Read the "Use this card when" notes</td></tr><tr><td>The player walks off the screen, or the camera is stuck</td><td><a href="camera.html" target="_blank" rel="noopener">Camera2D</a></td><td>Move Camera2D out from under Player</td></tr><tr><td>The game shows the top-left corner of the level</td><td><a href="camera.html" target="_blank" rel="noopener">Camera2D</a></td><td>Turn off Enabled</td></tr><tr><td>Zoom goes the opposite way from a tutorial</td><td><a href="camera.html" target="_blank" rel="noopener">Camera2D</a></td><td>Drag zoom below 1</td></tr><tr><td>Something moves the wrong way, especially up vs. down</td><td><a href="vectors.html" target="_blank" rel="noopener">Vectors</a></td><td>Try direction (0, −1) and (0, 1)</td></tr><tr><td>Speed is different on another computer</td><td><a href="vectors.html" target="_blank" rel="noopener">Vectors</a></td><td>Delete * delta, then change fps</td></tr><tr><td>Diagonal movement is faster than straight</td><td><a href="vectors.html" target="_blank" rel="noopener">Vectors</a></td><td>Compare (1, 0) and (1, 1)</td></tr><tr><td>Two messages print when only one should</td><td><a href="conditions.html" target="_blank" rel="noopener">Conditions</a></td><td>Change the first elif to if</td></tr><tr><td>The wrong message or grade prints</td><td><a href="conditions.html" target="_blank" rel="noopener">Conditions</a></td><td>Check score &gt; 30 first</td></tr><tr><td>The Output shows &lt;null&gt;</td><td><a href="functions.html" target="_blank" rel="noopener">Functions</a></td><td>Delete return sum and remove -&gt; float</td></tr><tr><td>Error: not all code paths return a value</td><td><a href="functions.html" target="_blank" rel="noopener">Functions</a></td><td>Delete return sum</td></tr><tr><td>A number loses its decimals</td><td><a href="variables.html" target="_blank" rel="noopener">Variables & operators</a></td><td>Compare with Make money a float</td></tr><tr><td>Error about storing text in a number variable</td><td><a href="variables.html" target="_blank" rel="noopener">Variables & operators</a></td><td>Store text in money</td></tr></tbody></table></div></section>
+<section class="panel"><h2>All cards in course order</h2><ol class="cards"><li><span class="n">1</span><a href="variables.html" target="_blank" rel="noopener">Variables & operators</a><span class="d">Variables, Operators lessons. Typed variables, +=, and why ints drop decimals.</span></li><li><span class="n">2</span><a href="conditions.html" target="_blank" rel="noopener">Conditions</a><span class="d">Conditions lessons. if / elif / else and why order matters.</span></li><li><span class="n">3</span><a href="functions.html" target="_blank" rel="noopener">Functions</a><span class="d">Functions lessons. Parameters, return, and where variables live.</span></li><li><span class="n">4</span><a href="vectors.html" target="_blank" rel="noopener">Vectors</a><span class="d">Vectors lesson. direction, speed, delta, and diagonal speed.</span></li><li><span class="n">5</span><a href="movement.html" target="_blank" rel="noopener">Player movement</a><span class="d">Coin Collector, Part 2. velocity, input, move_and_slide().</span></li><li><span class="n">6</span><a href="coin.html" target="_blank" rel="noopener">Collecting a coin</a><span class="d">Coin Collector, Part 3. Area2D, the body_entered signal, queue_free().</span></li><li><span class="n">7</span><a href="camera.html" target="_blank" rel="noopener">Camera2D</a><span class="d">Cameras lesson, Coin Collector Part 3. Following, Enabled, zoom, and smoothing.</span></li><li><span class="n">8</span><a href="spot-the-problem.html">Spot the problem</a><span class="d">Coin Collector Fix-It project. Real Godot screenshots of three broken states, with the fixes.</span></li></ol>
+<p class="hint">Each card's AI prompt asks for an explanation and a hint, not finished code.</p></section>
+</div><section class="panel" style="margin-top:22px"><h2>Editor and scene problems</h2><p class="hint" style="margin:0 0 10px">No card for these; the fix is a setting or a step in the Godot editor. For practice with real Godot screenshots, try <a href="spot-the-problem.html" style="color:var(--ink);font-weight:700">Spot the problem</a> (camera, blurry sprites, and the yellow warning triangle).</p><div class="tw"><table class="idx"><thead><tr><th>Problem</th><th>What to check in Godot</th><th>Zenva lesson</th></tr></thead><tbody><tr><td>A yellow warning triangle next to a node</td><td>Hover over it to read the warning. Most often: a body or Area2D with no CollisionShape2D child, or a CollisionShape2D with no Shape set.</td><td>Coin Collector Part 3</td></tr><tr><td>Pixel art looks blurry</td><td>Project Settings → Rendering → Textures → Default Texture Filter → Nearest.</td><td>Importing Assets</td></tr><tr><td>I changed one coin and they all changed (or the reverse)</td><td>Were you editing the saved scene (opened from FileSystem) or one instance placed in the level?</td><td>Nodes and Scenes</td></tr><tr><td>Play runs the wrong scene</td><td>F5 runs the main scene; F6 runs the scene that's open. Set the main scene in Project Settings → Application → Run.</td><td>Game Window</td></tr><tr><td>3D looks fine in the editor but dark or flat when I play</td><td>The editor adds a preview sun and sky that the game doesn't have. Add a DirectionalLight3D (and a WorldEnvironment) to the scene.</td><td>Lighting</td></tr><tr><td>I lost work after closing Godot</td><td>An asterisk (*) on a scene tab means unsaved changes. Ctrl+S saves the open scene.</td><td>Editor Overview</td></tr><tr><td>Export fails or says templates are missing</td><td>Editor → Manage Export Templates → download the templates for your Godot version.</td><td>Exporting</td></tr><tr><td>The project opens with errors or looks broken</td><td>Check that your Godot version matches the course (4.5).</td><td>Installing Godot</td></tr></tbody></table></div></section></div></body></html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Card: Variables & Operators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --run:rgba(244,157,44,.22); --sel:rgba(23,163,152,.28);
+  --arena:#EAF4F2; --arena-grid:#D4E6E2; --player:#1E2A5A; --arrow:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+    --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+  --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+/* Code */
+.code{background:var(--code-bg);border-radius:12px;padding:12px 0;overflow-x:auto;font:15px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.line{display:flex;width:100%;min-width:max-content;border:0;background:transparent;color:var(--code-ink);font:inherit;text-align:left;padding:0 16px 0 0;cursor:pointer;border-left:4px solid transparent}
+.line .no{width:3em;flex:none;text-align:right;padding-right:14px;color:var(--code-dim);user-select:none}
+.line .tx{white-space:pre}
+.line:hover{background:rgba(255,255,255,.05)}
+.line:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.line.run{background:var(--run);border-left-color:var(--orange)}
+.line.sel{background:var(--sel);border-left-color:var(--teal)}
+.line.off .tx{color:var(--code-dim);text-decoration:line-through}
+.line.blank{cursor:default}
+.kw{color:var(--code-kw)} .num{color:var(--code-num)} .cm{color:var(--code-dim);font-style:italic} .ty{color:#B9A2F0}
+.note{margin-top:14px;border-left:4px solid var(--teal);padding:4px 0 4px 14px;min-height:96px}
+.note .which{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px}
+.note p{margin:0}
+.hint{color:var(--ink-soft);font-size:.92rem;margin:10px 0 0}
+/* Sandbox */
+.arena-wrap{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--arena);outline:none;border:2px solid var(--rule)}
+canvas:focus-visible{border-color:var(--teal)}
+.focus-tip{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:.9rem;color:var(--ink-soft);pointer-events:none}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.readout div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.readout b{display:block;font:600 1.05rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:.82rem;color:var(--ink-soft)}
+.controls{display:grid;gap:12px}
+label.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.speedval{font:600 1rem "JetBrains Mono",monospace;min-width:3.5ch;text-align:right}
+.breaks{border:2px dashed var(--magenta);border-radius:12px;padding:10px 12px}
+.breaks h3{margin:0 0 6px;font-size:1rem;color:var(--magenta)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.tog input{margin-top:5px;accent-color:var(--magenta);width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.btn:focus-visible,.pad button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px;margin-left:auto}
+.pad button{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;font-size:1.1rem;cursor:pointer;touch-action:none}
+.pad button.on{background:var(--orange);border-color:var(--orange);color:#1E2A5A}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* Lower */
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tree{font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.tree div{white-space:pre}
+.tree .off{text-decoration:line-through;color:var(--ink-soft)}
+.tree .t{color:var(--ink-soft)}
+.wire{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:14px "JetBrains Mono",monospace;margin:0 0 12px;padding:8px 12px;border-radius:10px;border:2px solid var(--teal)}
+.wire.off{border-style:dashed;border-color:var(--magenta);color:var(--ink-soft)}
+.wire.off .arrowtx{text-decoration:line-through}
+.log{font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:10px 12px;height:150px;overflow-y:auto;margin:12px 0 0}
+.log .em{color:var(--code-num)} .log .bad{color:#FF8DB0} .log .dim{color:var(--code-dim)}
+.line.fire{background:var(--run);border-left-color:var(--orange)}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+.line.err{background:rgba(224,68,124,.28);border-left-color:var(--magenta)}
+.vars table{width:100%;border-collapse:collapse;font-size:.95rem}
+.vars th{text-align:left;font-size:.82rem;color:var(--ink-soft);font-weight:700;border-bottom:1px solid var(--rule);padding:4px 6px}
+.vars td{padding:5px 6px;border-bottom:1px solid var(--rule)}
+.vars{background:var(--bg);border-radius:10px;padding:8px 10px;min-height:90px;overflow-x:auto}
+.scope{font-size:.75rem;color:var(--ink-soft)}
+.now{border-left:4px solid var(--orange);padding:4px 0 4px 12px;margin:12px 0;min-height:52px}
+.stack{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px;min-height:1.2em}
+.log{height:auto;min-height:90px;max-height:180px}
+.bad{color:var(--magenta)} .log .bad{color:#FF8DB0}
+.dim{color:var(--ink-soft)} .log .dim{color:var(--code-dim)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.pos{font:600 .85rem "JetBrains Mono",monospace;color:var(--ink-soft);margin-left:auto}
+h3.sub{font-size:.95rem;margin:14px 0 6px}
+.str{color:#FFB3C7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How variables change</h1>
+    <p class="src">Zenva Intro to Godot 4 · Variables and Operators lessons · <span class="nav"><a href="index.html">All code cards</a></span></p>
+  </header>
+  <div class="grid">
+    <section class="panel" aria-labelledby="codeh">
+      <h2 id="codeh">The script</h2>
+      <div class="code" id="code" role="list"></div>
+      <div class="note" aria-live="polite" id="note">
+        <p class="which">Pick a line</p>
+        <p>Select any line to see what it does. Press Step to watch Godot run the script one line at a time.</p>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="runh">
+      <h2 id="runh">Run it</h2>
+      <div class="row">
+        <button class="btn" id="stepBtn">Step</button>
+        <button class="btn ghost" id="runBtn">Run</button>
+        <button class="btn ghost" id="resetBtn">Start over</button>
+        <span class="pos" id="pos"></span>
+      </div>
+      <div class="now" aria-live="polite"><p class="stack" id="stack"></p><div id="now"></div></div>
+      <h3 class="sub">Variables right now</h3>
+      <div class="vars" id="vars"></div>
+      <h3 class="sub">Output panel</h3>
+      <div class="log" id="out" aria-live="polite"></div>
+      <div class="controls" style="margin-top:14px">
+        <div id="inputs" class="controls"></div>
+        <div class="breaks"><h3>Break it on purpose</h3><div id="breakList"></div></div>
+      </div>
+    </section>
+  </div>
+  <div class="lower">
+    <section class="panel">
+      <h2>Use this card when…</h2>
+      <ul><li>A number loses its decimals</li><li>An error about storing text in a number variable</li><li>Words get glued together with no space</li></ul>
+    </section>
+    <section class="panel">
+      <h2>Predict, then test</h2>
+      <p style="margin:0">With starting money at 10, what does line 11 print? Work it out line by line, then press Run.</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="ansBtn" aria-expanded="false" aria-controls="ans">Show the answer</button></div>
+      <div class="answer" id="ans" hidden><b>13.</b> 10 + 5 = 15, × 2 = 30, − 3 = 27, ÷ 2 = 13.5, but <code>money</code> is an int, so the .5 is dropped. Switch it to a float and you get 13.5.</div>
+    </section>
+    <section class="panel">
+      <h2>Still stuck? Ask AI to explain</h2>
+      <p class="prompt" id="prompt">I'm learning Godot 4 GDScript. Explain this concept in beginner-friendly language, ask me one question to check my understanding, and give me a hint without writing the complete solution: what ": int" does on a variable, and why money /= 2 gave me a whole number. Use the same syntax as my code. If you show a different way to write something, say whether it works exactly the same or how it differs.</p>
+      <p class="hint" style="margin:0 0 10px">The script from this card is added to the end when you copy.</p>
+      <div class="row"><button class="btn" id="copyBtn">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div>
+    </section>
+  </div>
+  <p class="hint" style="margin-top:18px">Error messages on this card are summaries; Godot's exact wording may differ slightly.</p>
+</div>
+<script>
+const K=s=>'<span class="kw">'+s+'</span>',N=s=>'<span class="num">'+s+'</span>',T=s=>'<span class="ty">'+s+'</span>',S=s=>'<span class="str">"'+s+'"</span>',C=s=>'<span class="cm"># '+s+'</span>';
+const I='    ',I2='        ';
+const ff=v=>Number.isInteger(v)?v.toFixed(1):String(+v.toFixed(4));
+const CARD={
+ inputs:[{id:'start',label:'starting money',min:0,max:50,step:1,value:10}],
+ breaks:[{id:'flt',label:'Make <code>money</code> a float instead of an int (line 3)',line:3},{id:'txt',label:'Store text in <code>money</code> (line 7)',line:7}],
+ build(inp,b){
+  const st=inp.start,isF=b.flt,ty=isF?'float':'int',mv=v=>isF?ff(v):String(v);
+  const code=[
+   {h:K('extends')+' '+T('Node'),n:'The script is attached to a plain Node. Variables, operators, and <code>_ready()</code> work the same on any node type.'},
+   {h:''},
+   {h:K('var')+' money : '+T(ty)+' = '+N(isF?st+'.0':st),n:isF?'A member variable typed <code>float</code>, so it can hold decimals. Compare line 10 with the switch on and off.':'A member variable: it is declared outside any function, so every function in this script can use it. <code>: int</code> locks it to whole numbers.<br><br><b>Same thing, different syntax:</b> <code>var money := 10</code> lets Godot figure out the type (int) from the value.<br><br><b>Watch out:</b> typing stops text, but not decimals. Storing 13.5 in an int variable quietly gives 13, with only a yellow warning.'},
+   {h:K('var')+' ability : '+T('String')+' = '+S('slash'),n:'A <code>String</code> holds text, written inside quotes.'},
+   {h:''},
+   {h:K('func')+' _ready():',n:'Runs once, when the node enters the scene. The member variables already have their starting values by then.'},
+   b.txt?{h:I+'money = '+S('fifteen'),n:'Tries to store text in a variable typed <code>'+ty+'</code>. Godot catches this before the game runs. Catching mistakes early is the reason to type your variables.'}
+        :{h:I+'money += '+N(5)+'  '+C('add 5'),n:'Adds 5 to <code>money</code>.<br><br><b>Same thing, different syntax:</b> <code>money = money + 5</code>. <code>+=</code> is the short form.'},
+   {h:I+'money *= '+N(2),n:'Multiplies <code>money</code> by 2. Same as <code>money = money * 2</code>.'},
+   {h:I+'money -= '+N(3),n:'Subtracts 3.'},
+   {h:I+'money /= '+N(2),n:'Divides by 2. Both numbers are ints (money is 27, and 2 has no decimal point), so Godot does integer division and throws away the decimal: 27 / 2 gives 13, not 13.5. This happens even without <code>: int</code>, because <code>var money = 10</code> is still an int. Godot shows a yellow "integer division" warning on lines like this. Turn on the float switch to compare.'},
+   {h:I+'print(money)',n:'Writes the value of <code>money</code> to the Output panel.'},
+   {h:I+'ability += '+S(' attack'),n:'<code>+=</code> also works on text: it joins strings together (called concatenation). The space inside <code>" attack"</code> is what keeps the words apart.'},
+   {h:I+'print(ability)',n:'Prints the joined text.'}];
+  if(b.txt)return{code,steps:[{line:7,vars:[],err:'Error (line 7): a String value can\'t be assigned to "money", which is typed '+ty+'.',what:'Godot checks types before running. The game never opens until line 7 is fixed.'}]};
+  let m=st,ab='slash';const V=()=>[['money',mv(m),ty],['ability','"'+ab+'"','String']];
+  const steps=[];const p=(line,what,out)=>steps.push({line,vars:V(),what,out});
+  p(6,'The node is ready. <code>_ready()</code> starts running.');
+  let o=m;m+=5;p(7,'money was '+mv(o)+'. Add 5. Now it is '+mv(m)+'.');
+  o=m;m*=2;p(8,'money was '+mv(o)+'. Times 2. Now it is '+mv(m)+'.');
+  o=m;m-=3;p(9,'money was '+mv(o)+'. Minus 3. Now it is '+mv(m)+'.');
+  o=m;m=isF?m/2:Math.trunc(m/2);p(10,'money was '+mv(o)+'. Divided by 2. Now it is '+mv(m)+'.'+(!isF&&o%2?' The .5 was thrown away because money is an int.':''));
+  p(11,'Prints money.',mv(m));
+  ab+=' attack';p(12,'Joins " attack" onto the end of ability.');
+  p(13,'Prints ability.',ab);
+  return{code,steps};
+ }};
+
+// ---- Shared step-through engine. Each card defines CARD before this runs. ----
+const $=id=>document.getElementById(id);
+const inp={},brk={};
+CARD.inputs.forEach(i=>inp[i.id]=i.value);
+CARD.breaks.forEach(b=>brk[b.id]=false);
+let built,idx=-1,timer=null,selected=-1,lineEls=[];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// controls
+const ctl=$('inputs');
+CARD.inputs.forEach(i=>{
+  const l=document.createElement('label');l.className='slider';
+  l.innerHTML=i.label+' <input type="range" min="'+i.min+'" max="'+i.max+'" step="'+i.step+'" value="'+i.value+'"> <span class="speedval">'+i.value+'</span>';
+  const r=l.querySelector('input'),v=l.querySelector('.speedval');
+  r.addEventListener('input',()=>{inp[i.id]=+r.value;v.textContent=r.value;rebuild();});
+  ctl.appendChild(l);
+});
+const bx=$('breakList');
+CARD.breaks.forEach(b=>{
+  const l=document.createElement('label');l.className='tog';
+  l.innerHTML='<input type="checkbox"><span>'+b.label+'</span>';
+  l.querySelector('input').addEventListener('change',e=>{brk[b.id]=e.target.checked;rebuild();if(b.line)select(b.line-1);});
+  bx.appendChild(l);
+});
+
+function renderCode(){
+  const code=$('code');code.innerHTML='';
+  lineEls=built.code.map((L,i)=>{
+    const blank=!L.h;const b=document.createElement(blank?'div':'button');
+    b.className='line'+(blank?' blank':'')+(L.off?' off':'');b.setAttribute('role','listitem');
+    b.innerHTML='<span class="no">'+(i+1)+'</span><span class="tx">'+(L.h||' ')+'</span>';
+    if(!blank){b.type='button';b.addEventListener('click',()=>select(i));}
+    code.appendChild(b);return b;
+  });
+  if(selected>=0&&lineEls[selected])lineEls[selected].classList.add('sel');
+}
+function select(i){
+  if(selected>=0&&lineEls[selected])lineEls[selected].classList.remove('sel');
+  selected=i;if(!lineEls[i]||!built.code[i].n)return;lineEls[i].classList.add('sel');
+  $('note').innerHTML='<p class="which">Line '+(i+1)+'</p><p>'+built.code[i].n+'</p>';
+}
+function rebuild(){stop();built=CARD.build(inp,brk);renderCode();reset();}
+function reset(){stop();idx=-1;show();}
+function stop(){if(timer){clearInterval(timer);timer=null;}$('runBtn').textContent='Run';}
+function show(){
+  lineEls.forEach(e=>e.classList.remove('run','err'));
+  const s=idx>=0?built.steps[idx]:null;
+  if(s&&lineEls[s.line-1]){lineEls[s.line-1].classList.add(s.err?'err':'run');}
+  // variables
+  const vars=s?s.vars:[];
+  $('vars').innerHTML=vars.length?'<table><thead><tr><th>Variable</th><th>Value</th><th>Type</th></tr></thead><tbody>'+vars.map(v=>'<tr><td><code>'+v[0]+'</code>'+(v[3]?' <span class="scope">'+v[3]+'</span>':'')+'</td><td><code>'+v[1]+'</code></td><td>'+v[2]+'</td></tr>').join('')+'</tbody></table>':'<p class="dim">Press Step or Run to start.</p>';
+  $('now').innerHTML=s?(s.err?'<b class="bad">Godot stops before the game starts.</b> '+s.what:(s.what||'')):'Godot has not started this script yet.';
+  $('stack').textContent=s&&s.stack?'Running: '+s.stack:'';
+  // output
+  let out='';
+  for(let k=0;k<=idx;k++){const t=built.steps[k];if(t.out!==undefined)out+='<div>'+esc(t.out)+'</div>';if(t.err)out+='<div class="bad">'+esc(t.err)+'</div>';}
+  $('out').innerHTML=out||'<div class="dim">Output is empty.</div>';
+  $('stepBtn').disabled=idx>=built.steps.length-1;
+  $('pos').textContent=(idx+1)+' / '+built.steps.length;
+}
+function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function step(){if(idx<built.steps.length-1){idx++;show();}if(idx>=built.steps.length-1)stop();}
+$('stepBtn').addEventListener('click',()=>{stop();step();});
+$('resetBtn').addEventListener('click',reset);
+$('runBtn').addEventListener('click',()=>{
+  if(timer){stop();return;}
+  if(idx>=built.steps.length-1)idx=-1;
+  if(RM){idx=built.steps.length-1;show();return;}
+  $('runBtn').textContent='Pause';timer=setInterval(step,650);step();
+});
+const ansBtn=$('ansBtn'),ans=$('ans');
+ansBtn.addEventListener('click',()=>{const open=ans.hidden;ans.hidden=!open;ansBtn.setAttribute('aria-expanded',open);ansBtn.textContent=open?'Hide the answer':'Show the answer';});
+$('copyBtn').addEventListener('click',async()=>{
+  const st=$('copyStatus');const script=lineEls.map(el=>el.querySelector('.tx').textContent).join('\n');
+  try{await navigator.clipboard.writeText($('prompt').textContent+'\n\nMy code:\n'+script);st.textContent='Copied with the script';}
+  catch(e){st.textContent='Select the text above and copy it';}
+});
+rebuild();
+
+</script>
+</body>
+</html>

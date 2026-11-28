@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Card: Player Movement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --run:rgba(244,157,44,.22); --sel:rgba(23,163,152,.28);
+  --arena:#EAF4F2; --arena-grid:#D4E6E2; --player:#1E2A5A; --arrow:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+    --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+  --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+/* Code */
+.code{background:var(--code-bg);border-radius:12px;padding:12px 0;overflow-x:auto;font:15px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.line{display:flex;width:100%;min-width:max-content;border:0;background:transparent;color:var(--code-ink);font:inherit;text-align:left;padding:0 16px 0 0;cursor:pointer;border-left:4px solid transparent}
+.line .no{width:3em;flex:none;text-align:right;padding-right:14px;color:var(--code-dim);user-select:none}
+.line .tx{white-space:pre}
+.line:hover{background:rgba(255,255,255,.05)}
+.line:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.line.run{background:var(--run);border-left-color:var(--orange)}
+.line.sel{background:var(--sel);border-left-color:var(--teal)}
+.line.off .tx{color:var(--code-dim);text-decoration:line-through}
+.line.blank{cursor:default}
+.kw{color:var(--code-kw)} .num{color:var(--code-num)} .cm{color:var(--code-dim);font-style:italic} .ty{color:#B9A2F0}
+.note{margin-top:14px;border-left:4px solid var(--teal);padding:4px 0 4px 14px;min-height:96px}
+.note .which{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px}
+.note p{margin:0}
+.hint{color:var(--ink-soft);font-size:.92rem;margin:10px 0 0}
+/* Sandbox */
+.arena-wrap{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--arena);outline:none;border:2px solid var(--rule)}
+canvas:focus-visible{border-color:var(--teal)}
+.focus-tip{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:.9rem;color:var(--ink-soft);pointer-events:none}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.readout div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.readout b{display:block;font:600 1.05rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:.82rem;color:var(--ink-soft)}
+.controls{display:grid;gap:12px}
+label.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.speedval{font:600 1rem "JetBrains Mono",monospace;min-width:3.5ch;text-align:right}
+.breaks{border:2px dashed var(--magenta);border-radius:12px;padding:10px 12px}
+.breaks h3{margin:0 0 6px;font-size:1rem;color:var(--magenta)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.tog input{margin-top:5px;accent-color:var(--magenta);width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.btn:focus-visible,.pad button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px;margin-left:auto}
+.pad button{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;font-size:1.1rem;cursor:pointer;touch-action:none}
+.pad button.on{background:var(--orange);border-color:var(--orange);color:#1E2A5A}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* Lower */
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How the player moves</h1>
+    <p class="src">Zenva Intro to Godot 4 · Coin Collector Game, Part 2 · <code>player.gd</code> · <a href="coin.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Next card: collecting a coin</a> · <a href="index.html" style="color:var(--ink);font-weight:700">All code cards</a></p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="codeh">
+      <h2 id="codeh">The script</h2>
+      <div class="code" id="code" role="list"></div>
+      <div class="note" aria-live="polite" id="note">
+        <p class="which">Pick a line</p>
+        <p>Select any line of code to see what it does. Lines light up orange while they are changing velocity.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="sandh">
+      <h2 id="sandh">Try it</h2>
+      <div class="arena-wrap">
+        <canvas id="arena" width="640" height="360" tabindex="0" aria-label="Movement sandbox. Click here, then use the arrow keys to move the player."></canvas>
+        <div class="focus-tip" id="tip">Click here, then use the arrow keys</div>
+      </div>
+      <div class="readout" aria-live="off">
+        <div><span>velocity.x</span><b id="vx">0</b></div>
+        <div><span>velocity.y</span><b id="vy">0</b></div>
+        <div><span>position</span><b id="pos">0, 0</b></div>
+      </div>
+      <div class="controls">
+        <label class="slider">speed
+          <input type="range" id="speed" min="25" max="400" step="25" value="100" aria-describedby="speedhelp">
+          <span class="speedval" id="speedval">100</span>
+        </label>
+        <p class="hint" id="speedhelp" style="margin:-6px 0 0">Changes line 2. Speed is in pixels per second.</p>
+        <div class="breaks">
+          <h3>Break it on purpose</h3>
+          <label class="tog"><input type="checkbox" id="noReset"><span>Delete the velocity reset (lines 7–8)</span></label>
+          <label class="tog"><input type="checkbox" id="noSlide"><span>Delete <code>move_and_slide()</code> (line 19)</span></label>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="resetBtn">Reset player</button>
+          <div class="pad" aria-label="On-screen arrow keys">
+            <button class="u" data-k="ArrowUp" aria-label="Up">↑</button>
+            <button class="l" data-k="ArrowLeft" aria-label="Left">←</button>
+            <button class="d" data-k="ArrowDown" aria-label="Down">↓</button>
+            <button class="r" data-k="ArrowRight" aria-label="Right">→</button>
+          </div>
+        </div>
+        <p class="hint">The edges of this sandbox act like walls.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="panel">
+      <h2>Use this card when…</h2>
+      <ul>
+        <li>The player doesn't move at all</li>
+        <li>The player keeps sliding or speeds up forever</li>
+        <li>The player moves the wrong way on one key</li>
+        <li>Movement is way too fast or too slow</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Predict, then test</h2>
+      <p style="margin:0">At speed 100, you hold <b>Right</b> and <b>Left</b> together. What is <code>velocity.x</code>? Decide first, then try it in the sandbox.</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="ansBtn" aria-expanded="false" aria-controls="ans">Show the answer</button></div>
+      <div class="answer" id="ans" hidden><b>0.</b> Line 11 adds 100, then line 13 subtracts 100. Both <code>if</code> statements run in the same frame, so they cancel out.</div>
+    </section>
+    <section class="panel">
+      <h2>Still stuck? Ask AI to explain</h2>
+      <p class="prompt" id="prompt">I'm learning Godot 4 GDScript. Explain this concept in beginner-friendly language, ask me one question to check my understanding, and give me a hint without writing the complete solution: why my CharacterBody2D player script resets velocity to 0 every frame and then calls move_and_slide(). Use the same syntax as my code. If you show a different way to write something, say whether it works exactly the same or how it differs.</p>
+      <p class="hint" style="margin:0 0 10px">The script from this card is added to the end when you copy.</p>
+      <div class="row"><button class="btn" id="copyBtn">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div>
+    </section>
+  </div>
+</div>
+
+<script>
+// ---- Script lines: html, note, role ----
+const LINES = [
+  {h:'<span class="kw">extends</span> <span class="ty">CharacterBody2D</span>', n:'This script controls a CharacterBody2D node. That node type gives you the <code>velocity</code> variable and the <code>move_and_slide()</code> function for free. Without this line, neither would exist.'},
+  {h:'<span class="kw">var</span> speed: <span class="ty">float</span> = <span class="num" id="spd">100</span>', n:'A typed variable: <code>speed</code> is a float (a decimal number) measured in pixels per second. Changing this one number changes how fast every direction moves. Try the slider.'},
+  {h:'<span class="cm"># Speed of the player in pixels per second</span>', n:'A comment. Godot ignores anything after <code>#</code>. Comments are notes for people reading the code.'},
+  {h:'', blank:true},
+  {h:'<span class="kw">func</span> _physics_process(delta):', n:'Godot calls this function automatically, about 60 times every second, in step with the physics engine. Everything indented under it runs once per physics frame.'},
+  {h:'    <span class="cm"># Reset velocity at the start of every frame</span>', n:'A comment explaining the next two lines.'},
+  {h:'    velocity.x = <span class="num">0</span>', n:'Start each frame standing still horizontally. The <code>if</code> statements below then add movement only for keys held right now. Delete this line in the sandbox to see why it matters.<br><br><b>Same thing, different syntax:</b> AI tools and the Godot docs often write <code>velocity = Vector2.ZERO</code>. That one line does exactly what lines 7 and 8 do together. <code>Vector2.ZERO</code> is shorthand for <code>Vector2(0, 0)</code>.', role:'reset'},
+  {h:'    velocity.y = <span class="num">0</span>', n:'Same idea for vertical movement. Without these resets, every frame would add more speed on top of the last frame.', role:'reset'},
+  {h:'    <span class="cm"># Handle arrow key input</span>', n:'A comment explaining the four checks below.'},
+  {h:'    <span class="kw">if</span> Input.is_key_pressed(KEY_RIGHT):', n:'Asks: is the right arrow held down at this moment? If true, the indented line under it runs. If false, Godot skips it.', key:'ArrowRight'},
+  {h:'        velocity.x += speed', n:'Add <code>speed</code> to <code>velocity.x</code>. Positive x is to the right.<br><br><b>Same thing, different syntax:</b> <code>velocity.x = velocity.x + speed</code> does the same job. <code>+=</code> is the short form.', key:'ArrowRight'},
+  {h:'    <span class="kw">if</span> Input.is_key_pressed(KEY_LEFT):', n:'A separate check, not an <code>elif</code>. Both right and left can run in the same frame.', key:'ArrowLeft'},
+  {h:'        velocity.x -= speed', n:'Subtract <code>speed</code>. Negative x is to the left.', key:'ArrowLeft'},
+  {h:'    <span class="kw">if</span> Input.is_key_pressed(KEY_UP):', n:'Checks the up arrow.', key:'ArrowUp'},
+  {h:'        velocity.y -= speed', n:'Subtract to go up. In Godot 2D, y gets bigger as you go <b>down</b> the screen, so up is negative.', key:'ArrowUp'},
+  {h:'    <span class="kw">if</span> Input.is_key_pressed(KEY_DOWN):', n:'Checks the down arrow.', key:'ArrowDown'},
+  {h:'        velocity.y += speed', n:'Add to go down.', key:'ArrowDown'},
+  {h:'    <span class="cm"># Apply velocity to move the player and handle collisions</span>', n:'A comment explaining the last line.'},
+  {h:'    move_and_slide()', n:'This is the only line that actually moves the player. It reads <code>velocity</code>, moves the body that far for this frame, and slides along walls. It handles timing for you, which is why this script never multiplies by <code>delta</code>.', role:'slide'}
+];
+const codeEl=document.getElementById('code'), noteEl=document.getElementById('note');
+const lineEls=LINES.map((L,i)=>{
+  const b=document.createElement(L.blank?'div':'button');
+  b.className='line'+(L.blank?' blank':''); b.setAttribute('role','listitem');
+  b.innerHTML='<span class="no">'+(i+1)+'</span><span class="tx">'+(L.h||' ')+'</span>';
+  if(!L.blank){b.type='button';b.addEventListener('click',()=>select(i));}
+  codeEl.appendChild(b); return b;
+});
+let selected=-1;
+function select(i){
+  if(selected>=0)lineEls[selected].classList.remove('sel');
+  selected=i; lineEls[i].classList.add('sel');
+  noteEl.innerHTML='<p class="which">Line '+(i+1)+'</p><p>'+LINES[i].n+'</p>';
+}
+
+// ---- Controls ----
+const speedIn=document.getElementById('speed'), noReset=document.getElementById('noReset'), noSlide=document.getElementById('noSlide');
+let speed=100;
+speedIn.addEventListener('input',()=>{speed=+speedIn.value;document.getElementById('speedval').textContent=speed;document.getElementById('spd').textContent=speed;});
+function syncBreaks(){
+  LINES.forEach((L,i)=>{ if(L.role==='reset')lineEls[i].classList.toggle('off',noReset.checked); if(L.role==='slide')lineEls[i].classList.toggle('off',noSlide.checked); });
+}
+noReset.addEventListener('change',()=>{syncBreaks();select(6);});
+noSlide.addEventListener('change',()=>{syncBreaks();select(18);});
+
+// ---- Input ----
+const keys={ArrowUp:false,ArrowDown:false,ArrowLeft:false,ArrowRight:false};
+const canvas=document.getElementById('arena'), ctx=canvas.getContext('2d'), tip=document.getElementById('tip');
+canvas.addEventListener('keydown',e=>{if(e.key in keys){keys[e.key]=true;e.preventDefault();}});
+canvas.addEventListener('keyup',e=>{if(e.key in keys){keys[e.key]=false;e.preventDefault();}});
+canvas.addEventListener('focus',()=>tip.hidden=true);
+canvas.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;tip.hidden=false;});
+canvas.addEventListener('pointerdown',()=>canvas.focus());
+document.querySelectorAll('.pad button').forEach(b=>{
+  const k=b.dataset.k;
+  const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on');};
+  const off=()=>{keys[k]=false;b.classList.remove('on');};
+  b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off));
+});
+
+// ---- Simulation (mirrors the script, 60 physics frames per second) ----
+const W=640,H=360,SIZE=28;
+let px=W/2,py=H/2,vx=0,vy=0;
+function resetPlayer(){px=W/2;py=H/2;vx=0;vy=0;}
+document.getElementById('resetBtn').addEventListener('click',resetPlayer);
+function physicsFrame(dt){
+  if(!noReset.checked){vx=0;vy=0;}
+  if(keys.ArrowRight)vx+=speed;
+  if(keys.ArrowLeft)vx-=speed;
+  if(keys.ArrowUp)vy-=speed;
+  if(keys.ArrowDown)vy+=speed;
+  if(!noSlide.checked){
+    px+=vx*dt; py+=vy*dt;
+    const h=SIZE/2;
+    if(px<h){px=h;vx=0;} if(px>W-h){px=W-h;vx=0;}
+    if(py<h){py=h;vy=0;} if(py>H-h){py=H-h;vy=0;}
+  }
+}
+let colors={};
+function readColors(){const s=getComputedStyle(document.documentElement);['--arena','--arena-grid','--player','--arrow'].forEach(k=>colors[k]=s.getPropertyValue(k).trim());}
+readColors(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+function fmt(n){return Math.abs(n)>=1e6?n.toExponential(1):Math.round(n).toString();}
+function draw(){
+  ctx.fillStyle=colors['--arena'];ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=colors['--arena-grid'];ctx.lineWidth=1;
+  for(let x=40;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=40;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // velocity arrow (length scaled, capped)
+  const mag=Math.hypot(vx,vy);
+  if(mag>0){
+    const len=Math.min(140,mag*0.6), ux=vx/mag, uy=vy/mag, ex=px+ux*len, ey=py+uy*len;
+    ctx.strokeStyle=colors['--arrow'];ctx.fillStyle=colors['--arrow'];ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ex+ux*10,ey+uy*10);ctx.lineTo(ex-uy*7,ey+ux*7);ctx.lineTo(ex+uy*7,ey-ux*7);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle=colors['--player'];
+  const h=SIZE/2;ctx.beginPath();ctx.roundRect(px-h,py-h,SIZE,SIZE,6);ctx.fill();
+  document.getElementById('vx').textContent=fmt(vx);
+  document.getElementById('vy').textContent=fmt(vy);
+  document.getElementById('pos').textContent=Math.round(px)+', '+Math.round(py);
+  // light up running input lines
+  LINES.forEach((L,i)=>{if(L.key)lineEls[i].classList.toggle('run',keys[L.key]);});
+}
+const STEP=1/60;let acc=0,last=performance.now();
+function loop(now){
+  acc+=Math.min(0.25,(now-last)/1000);last=now;
+  while(acc>=STEP){physicsFrame(STEP);acc-=STEP;}
+  draw();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---- Lower panels ----
+const ansBtn=document.getElementById('ansBtn'),ans=document.getElementById('ans');
+ansBtn.addEventListener('click',()=>{const open=ans.hidden;ans.hidden=!open;ansBtn.setAttribute('aria-expanded',open);ansBtn.textContent=open?'Hide the answer':'Show the answer';});
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const st=document.getElementById('copyStatus');
+  const script=lineEls.map(el=>el.querySelector('.tx').textContent).join('\n');
+  try{await navigator.clipboard.writeText(document.getElementById('prompt').textContent+'\n\nMy code:\n'+script);st.textContent='Copied with the script';}
+  catch(e){st.textContent='Select the text above and copy it';}
+});
+</script>
+</body>
+</html>

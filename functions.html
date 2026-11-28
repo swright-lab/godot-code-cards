@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Card: Functions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --run:rgba(244,157,44,.22); --sel:rgba(23,163,152,.28);
+  --arena:#EAF4F2; --arena-grid:#D4E6E2; --player:#1E2A5A; --arrow:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+    --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+  --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+/* Code */
+.code{background:var(--code-bg);border-radius:12px;padding:12px 0;overflow-x:auto;font:15px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.line{display:flex;width:100%;min-width:max-content;border:0;background:transparent;color:var(--code-ink);font:inherit;text-align:left;padding:0 16px 0 0;cursor:pointer;border-left:4px solid transparent}
+.line .no{width:3em;flex:none;text-align:right;padding-right:14px;color:var(--code-dim);user-select:none}
+.line .tx{white-space:pre}
+.line:hover{background:rgba(255,255,255,.05)}
+.line:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.line.run{background:var(--run);border-left-color:var(--orange)}
+.line.sel{background:var(--sel);border-left-color:var(--teal)}
+.line.off .tx{color:var(--code-dim);text-decoration:line-through}
+.line.blank{cursor:default}
+.kw{color:var(--code-kw)} .num{color:var(--code-num)} .cm{color:var(--code-dim);font-style:italic} .ty{color:#B9A2F0}
+.note{margin-top:14px;border-left:4px solid var(--teal);padding:4px 0 4px 14px;min-height:96px}
+.note .which{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px}
+.note p{margin:0}
+.hint{color:var(--ink-soft);font-size:.92rem;margin:10px 0 0}
+/* Sandbox */
+.arena-wrap{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--arena);outline:none;border:2px solid var(--rule)}
+canvas:focus-visible{border-color:var(--teal)}
+.focus-tip{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:.9rem;color:var(--ink-soft);pointer-events:none}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.readout div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.readout b{display:block;font:600 1.05rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:.82rem;color:var(--ink-soft)}
+.controls{display:grid;gap:12px}
+label.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.speedval{font:600 1rem "JetBrains Mono",monospace;min-width:3.5ch;text-align:right}
+.breaks{border:2px dashed var(--magenta);border-radius:12px;padding:10px 12px}
+.breaks h3{margin:0 0 6px;font-size:1rem;color:var(--magenta)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.tog input{margin-top:5px;accent-color:var(--magenta);width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.btn:focus-visible,.pad button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px;margin-left:auto}
+.pad button{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;font-size:1.1rem;cursor:pointer;touch-action:none}
+.pad button.on{background:var(--orange);border-color:var(--orange);color:#1E2A5A}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* Lower */
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tree{font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.tree div{white-space:pre}
+.tree .off{text-decoration:line-through;color:var(--ink-soft)}
+.tree .t{color:var(--ink-soft)}
+.wire{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:14px "JetBrains Mono",monospace;margin:0 0 12px;padding:8px 12px;border-radius:10px;border:2px solid var(--teal)}
+.wire.off{border-style:dashed;border-color:var(--magenta);color:var(--ink-soft)}
+.wire.off .arrowtx{text-decoration:line-through}
+.log{font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:10px 12px;height:150px;overflow-y:auto;margin:12px 0 0}
+.log .em{color:var(--code-num)} .log .bad{color:#FF8DB0} .log .dim{color:var(--code-dim)}
+.line.fire{background:var(--run);border-left-color:var(--orange)}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+.line.err{background:rgba(224,68,124,.28);border-left-color:var(--magenta)}
+.vars table{width:100%;border-collapse:collapse;font-size:.95rem}
+.vars th{text-align:left;font-size:.82rem;color:var(--ink-soft);font-weight:700;border-bottom:1px solid var(--rule);padding:4px 6px}
+.vars td{padding:5px 6px;border-bottom:1px solid var(--rule)}
+.vars{background:var(--bg);border-radius:10px;padding:8px 10px;min-height:90px;overflow-x:auto}
+.scope{font-size:.75rem;color:var(--ink-soft)}
+.now{border-left:4px solid var(--orange);padding:4px 0 4px 12px;margin:12px 0;min-height:52px}
+.stack{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px;min-height:1.2em}
+.log{height:auto;min-height:90px;max-height:180px}
+.bad{color:var(--magenta)} .log .bad{color:#FF8DB0}
+.dim{color:var(--ink-soft)} .log .dim{color:var(--code-dim)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.pos{font:600 .85rem "JetBrains Mono",monospace;color:var(--ink-soft);margin-left:auto}
+h3.sub{font-size:.95rem;margin:14px 0 6px}
+.str{color:#FFB3C7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How functions hand back answers</h1>
+    <p class="src">Zenva Intro to Godot 4 · Functions lessons · <span class="nav"><a href="index.html">All code cards</a></span></p>
+  </header>
+  <div class="grid">
+    <section class="panel" aria-labelledby="codeh">
+      <h2 id="codeh">The script</h2>
+      <div class="code" id="code" role="list"></div>
+      <div class="note" aria-live="polite" id="note">
+        <p class="which">Pick a line</p>
+        <p>Select any line to see what it does. Press Step to watch Godot run the script one line at a time.</p>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="runh">
+      <h2 id="runh">Run it</h2>
+      <div class="row">
+        <button class="btn" id="stepBtn">Step</button>
+        <button class="btn ghost" id="runBtn">Run</button>
+        <button class="btn ghost" id="resetBtn">Start over</button>
+        <span class="pos" id="pos"></span>
+      </div>
+      <div class="now" aria-live="polite"><p class="stack" id="stack"></p><div id="now"></div></div>
+      <h3 class="sub">Variables right now</h3>
+      <div class="vars" id="vars"></div>
+      <h3 class="sub">Output panel</h3>
+      <div class="log" id="out" aria-live="polite"></div>
+      <div class="controls" style="margin-top:14px">
+        <div id="inputs" class="controls"></div>
+        <div class="breaks"><h3>Break it on purpose</h3><div id="breakList"></div></div>
+      </div>
+    </section>
+  </div>
+  <div class="lower">
+    <section class="panel">
+      <h2>Use this card when…</h2>
+      <ul><li>The Output shows <code>&lt;null&gt;</code></li><li>An error: not all code paths return a value</li><li>A variable is “not declared” in another function</li></ul>
+    </section>
+    <section class="panel">
+      <h2>Predict, then test</h2>
+      <p style="margin:0">Delete <code>return sum</code> <i>and</i> remove <code>-&gt; float</code>. What does line 5 print?</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="ansBtn" aria-expanded="false" aria-controls="ans">Show the answer</button></div>
+      <div class="answer" id="ans" hidden><b>&lt;null&gt;.</b> Without <code>return</code>, <code>_add</code> hands back nothing. With <code>-&gt; float</code> still there, Godot refuses to run at all, which is the easier bug to find.</div>
+    </section>
+    <section class="panel">
+      <h2>Still stuck? Ask AI to explain</h2>
+      <p class="prompt" id="prompt">I'm learning Godot 4 GDScript. Explain this concept in beginner-friendly language, ask me one question to check my understanding, and give me a hint without writing the complete solution: the difference between a function that returns a value and one that does not, and what parameters are. Use the same syntax as my code. If you show a different way to write something, say whether it works exactly the same or how it differs.</p>
+      <p class="hint" style="margin:0 0 10px">The script from this card is added to the end when you copy.</p>
+      <div class="row"><button class="btn" id="copyBtn">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div>
+    </section>
+  </div>
+  <p class="hint" style="margin-top:18px">Error messages on this card are summaries; Godot's exact wording may differ slightly.</p>
+</div>
+<script>
+const K=s=>'<span class="kw">'+s+'</span>',N=s=>'<span class="num">'+s+'</span>',T=s=>'<span class="ty">'+s+'</span>',S=s=>'<span class="str">"'+s+'"</span>',C=s=>'<span class="cm"># '+s+'</span>';
+const I='    ',I2='        ';
+const ff=v=>Number.isInteger(v)?v.toFixed(1):String(+v.toFixed(4));
+const CARD={
+ inputs:[{id:'score',label:'score sent to _has_won',min:0,max:200,step:10,value:120}],
+ breaks:[{id:'noRet',label:'Delete <code>return sum</code> (line 11)',line:11},{id:'noType',label:'Remove <code>-&gt; float</code> (line 9)',line:9}],
+ build(inp,b){
+  const sc=inp.score;
+  const code=[{h:K('extends')+' '+T('Node'),n:'A plain Node with a script.'},{h:''},
+   {h:K('func')+' _ready():',n:'Godot calls this automatically. The other two functions run only when something calls them.<br><br><b>Not quite the same:</b> AI answers may say <code>func _ready() -&gt; void:</code> does the same thing as leaving the arrow off. It is close, but <code>-&gt; void</code> is a promise Godot checks: returning a value from that function becomes an error. With no arrow, Godot checks nothing. The second break-it switch shows why that difference matters.'},
+   {h:I+K('var')+' result = _add('+N('2.5')+', '+N(4)+')',n:'Calls <code>_add</code> with two arguments, 2.5 and 4. <code>_ready</code> pauses here until <code>_add</code> finishes, then stores what it returns in <code>result</code>.'},
+   {h:I+'print(result)',n:'Prints whatever <code>_add</code> returned.'},
+   {h:I+K('var')+' game_over = _has_won('+N(sc)+')',n:'Calls <code>_has_won</code> with the score. Change it with the slider.'},
+   {h:I+'print(game_over)',n:'Prints <code>true</code> or <code>false</code>.'},
+   {h:''},
+   {h:K('func')+' _add(a : '+T('float')+', b : '+T('float')+')'+(b.noType?'':' -&gt; '+T('float'))+':',n:b.noType?'No return type now, so Godot no longer checks whether a value comes back.':'Defines a function. <code>a</code> and <code>b</code> are parameters: they receive the arguments 2.5 and 4. <code>-&gt; float</code> promises the function returns a float.'},
+   {h:I+K('var')+' sum : '+T('float')+' = a + b',n:'<code>sum</code> is a local variable. It exists only while <code>_add</code> runs; <code>_ready</code> can\'t see it.'},
+   {h:I+K('return')+' sum',off:b.noRet,n:'Sends the value back to whoever called the function. Execution jumps back to line 4.'},
+   {h:''},
+   {h:K('func')+' _has_won(score : '+T('int')+') -&gt; '+T('bool')+':',n:'This <code>score</code> is a parameter. It holds the number sent from line 6.'},
+   {h:I+K('if')+' score &gt;= '+N(100)+':',n:'<code>&gt;=</code> means "greater than or equal to," so exactly 100 counts as a win.<br><br><b>Same thing, different syntax:</b> <code>return score &gt;= 100</code> does lines 14–17 in one line, because the comparison is already true or false.'},
+   {h:I2+K('return')+' '+K('true'),n:'Hands back <code>true</code> and ends the function immediately.'},
+   {h:I+K('else')+':',n:'Runs when the score is under 100.'},
+   {h:I2+K('return')+' '+K('false'),n:'Hands back <code>false</code>.'}];
+  if(b.noRet&&!b.noType)return{code,steps:[{line:9,vars:[],err:'Error (line 9): not all code paths return a value. _add promises a float (-> float) but never returns one.',what:'The game never opens until this is fixed. The return type caught the missing line for you.'}]};
+  const steps=[];let R=[];const p=(line,what,stack,vars,out)=>steps.push({line,what,stack,vars:vars||R,out});
+  p(3,'<code>_ready()</code> starts running.','_ready',[]);
+  p(4,'Calls <code>_add(2.5, 4)</code>. <code>_ready</code> pauses here and waits.','_ready',[]);
+  p(9,'Inside <code>_add</code>. The arguments land in the parameters.','_ready → _add',[['a','2.5','float','in _add'],['b','4.0','float','in _add']]);
+  p(10,'Adds a + b.','_ready → _add',[['a','2.5','float','in _add'],['b','4.0','float','in _add'],['sum','6.5','float','in _add']]);
+  const res=b.noRet?'&lt;null&gt;':'6.5';
+  if(b.noRet)p(10,'End of <code>_add</code> with no <code>return</code>, so it hands back nothing (null). a, b and sum are deleted.','_ready → _add',[['a','2.5','float','in _add'],['b','4.0','float','in _add'],['sum','6.5','float','in _add']]);
+  else p(11,'Returns 6.5 to line 4. a, b and sum are deleted when <code>_add</code> ends.','_ready → _add',[['a','2.5','float','in _add'],['b','4.0','float','in _add'],['sum','6.5','float','in _add']]);
+  R=[['result',b.noRet?'null':'6.5',b.noRet?'Nil':'float','in _ready']];
+  p(4,'Back in <code>_ready</code>. result = '+(b.noRet?'null':'6.5')+'.','_ready');
+  p(5,'Prints result.','_ready',null,b.noRet?'<null>':'6.5');
+  p(6,'Calls <code>_has_won('+sc+')</code>.','_ready');
+  const hv=[['score',String(sc),'int','in _has_won']];
+  p(13,'Inside <code>_has_won</code>. score = '+sc+'.','_ready → _has_won',hv);
+  const w=sc>=100;p(14,'Is '+sc+' &gt;= 100? <b>'+w+'</b>.','_ready → _has_won',hv);
+  if(w)p(15,'Returns true.','_ready → _has_won',hv);else{p(16,'The condition was false, so else runs.','_ready → _has_won',hv);p(17,'Returns false.','_ready → _has_won',hv);}
+  R=R.concat([['game_over',String(w),'bool','in _ready']]);
+  p(6,'Back in <code>_ready</code>. game_over = '+w+'.','_ready');
+  p(7,'Prints game_over.','_ready',null,String(w));
+  return{code,steps};
+ }};
+
+// ---- Shared step-through engine. Each card defines CARD before this runs. ----
+const $=id=>document.getElementById(id);
+const inp={},brk={};
+CARD.inputs.forEach(i=>inp[i.id]=i.value);
+CARD.breaks.forEach(b=>brk[b.id]=false);
+let built,idx=-1,timer=null,selected=-1,lineEls=[];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// controls
+const ctl=$('inputs');
+CARD.inputs.forEach(i=>{
+  const l=document.createElement('label');l.className='slider';
+  l.innerHTML=i.label+' <input type="range" min="'+i.min+'" max="'+i.max+'" step="'+i.step+'" value="'+i.value+'"> <span class="speedval">'+i.value+'</span>';
+  const r=l.querySelector('input'),v=l.querySelector('.speedval');
+  r.addEventListener('input',()=>{inp[i.id]=+r.value;v.textContent=r.value;rebuild();});
+  ctl.appendChild(l);
+});
+const bx=$('breakList');
+CARD.breaks.forEach(b=>{
+  const l=document.createElement('label');l.className='tog';
+  l.innerHTML='<input type="checkbox"><span>'+b.label+'</span>';
+  l.querySelector('input').addEventListener('change',e=>{brk[b.id]=e.target.checked;rebuild();if(b.line)select(b.line-1);});
+  bx.appendChild(l);
+});
+
+function renderCode(){
+  const code=$('code');code.innerHTML='';
+  lineEls=built.code.map((L,i)=>{
+    const blank=!L.h;const b=document.createElement(blank?'div':'button');
+    b.className='line'+(blank?' blank':'')+(L.off?' off':'');b.setAttribute('role','listitem');
+    b.innerHTML='<span class="no">'+(i+1)+'</span><span class="tx">'+(L.h||' ')+'</span>';
+    if(!blank){b.type='button';b.addEventListener('click',()=>select(i));}
+    code.appendChild(b);return b;
+  });
+  if(selected>=0&&lineEls[selected])lineEls[selected].classList.add('sel');
+}
+function select(i){
+  if(selected>=0&&lineEls[selected])lineEls[selected].classList.remove('sel');
+  selected=i;if(!lineEls[i]||!built.code[i].n)return;lineEls[i].classList.add('sel');
+  $('note').innerHTML='<p class="which">Line '+(i+1)+'</p><p>'+built.code[i].n+'</p>';
+}
+function rebuild(){stop();built=CARD.build(inp,brk);renderCode();reset();}
+function reset(){stop();idx=-1;show();}
+function stop(){if(timer){clearInterval(timer);timer=null;}$('runBtn').textContent='Run';}
+function show(){
+  lineEls.forEach(e=>e.classList.remove('run','err'));
+  const s=idx>=0?built.steps[idx]:null;
+  if(s&&lineEls[s.line-1]){lineEls[s.line-1].classList.add(s.err?'err':'run');}
+  // variables
+  const vars=s?s.vars:[];
+  $('vars').innerHTML=vars.length?'<table><thead><tr><th>Variable</th><th>Value</th><th>Type</th></tr></thead><tbody>'+vars.map(v=>'<tr><td><code>'+v[0]+'</code>'+(v[3]?' <span class="scope">'+v[3]+'</span>':'')+'</td><td><code>'+v[1]+'</code></td><td>'+v[2]+'</td></tr>').join('')+'</tbody></table>':'<p class="dim">Press Step or Run to start.</p>';
+  $('now').innerHTML=s?(s.err?'<b class="bad">Godot stops before the game starts.</b> '+s.what:(s.what||'')):'Godot has not started this script yet.';
+  $('stack').textContent=s&&s.stack?'Running: '+s.stack:'';
+  // output
+  let out='';
+  for(let k=0;k<=idx;k++){const t=built.steps[k];if(t.out!==undefined)out+='<div>'+esc(t.out)+'</div>';if(t.err)out+='<div class="bad">'+esc(t.err)+'</div>';}
+  $('out').innerHTML=out||'<div class="dim">Output is empty.</div>';
+  $('stepBtn').disabled=idx>=built.steps.length-1;
+  $('pos').textContent=(idx+1)+' / '+built.steps.length;
+}
+function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function step(){if(idx<built.steps.length-1){idx++;show();}if(idx>=built.steps.length-1)stop();}
+$('stepBtn').addEventListener('click',()=>{stop();step();});
+$('resetBtn').addEventListener('click',reset);
+$('runBtn').addEventListener('click',()=>{
+  if(timer){stop();return;}
+  if(idx>=built.steps.length-1)idx=-1;
+  if(RM){idx=built.steps.length-1;show();return;}
+  $('runBtn').textContent='Pause';timer=setInterval(step,650);step();
+});
+const ansBtn=$('ansBtn'),ans=$('ans');
+ansBtn.addEventListener('click',()=>{const open=ans.hidden;ans.hidden=!open;ansBtn.setAttribute('aria-expanded',open);ansBtn.textContent=open?'Hide the answer':'Show the answer';});
+$('copyBtn').addEventListener('click',async()=>{
+  const st=$('copyStatus');const script=lineEls.map(el=>el.querySelector('.tx').textContent).join('\n');
+  try{await navigator.clipboard.writeText($('prompt').textContent+'\n\nMy code:\n'+script);st.textContent='Copied with the script';}
+  catch(e){st.textContent='Select the text above and copy it';}
+});
+rebuild();
+
+</script>
+</body>
+</html>

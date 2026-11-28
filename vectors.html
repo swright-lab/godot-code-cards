@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Card: Vectors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --run:rgba(244,157,44,.22); --sel:rgba(23,163,152,.28);
+  --arena:#EAF4F2; --arena-grid:#D4E6E2; --player:#1E2A5A; --arrow:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+    --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+  --arena:#0F2A2F; --arena-grid:#173C42; --player:#FBF3E4; --arrow:#FF6F9C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+/* Code */
+.code{background:var(--code-bg);border-radius:12px;padding:12px 0;overflow-x:auto;font:15px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.line{display:flex;width:100%;min-width:max-content;border:0;background:transparent;color:var(--code-ink);font:inherit;text-align:left;padding:0 16px 0 0;cursor:pointer;border-left:4px solid transparent}
+.line .no{width:3em;flex:none;text-align:right;padding-right:14px;color:var(--code-dim);user-select:none}
+.line .tx{white-space:pre}
+.line:hover{background:rgba(255,255,255,.05)}
+.line:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.line.run{background:var(--run);border-left-color:var(--orange)}
+.line.sel{background:var(--sel);border-left-color:var(--teal)}
+.line.off .tx{color:var(--code-dim);text-decoration:line-through}
+.line.blank{cursor:default}
+.kw{color:var(--code-kw)} .num{color:var(--code-num)} .cm{color:var(--code-dim);font-style:italic} .ty{color:#B9A2F0}
+.note{margin-top:14px;border-left:4px solid var(--teal);padding:4px 0 4px 14px;min-height:96px}
+.note .which{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px}
+.note p{margin:0}
+.hint{color:var(--ink-soft);font-size:.92rem;margin:10px 0 0}
+/* Sandbox */
+.arena-wrap{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--arena);outline:none;border:2px solid var(--rule)}
+canvas:focus-visible{border-color:var(--teal)}
+.focus-tip{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:.9rem;color:var(--ink-soft);pointer-events:none}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.readout div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.readout b{display:block;font:600 1.05rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:.82rem;color:var(--ink-soft)}
+.controls{display:grid;gap:12px}
+label.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.speedval{font:600 1rem "JetBrains Mono",monospace;min-width:3.5ch;text-align:right}
+.breaks{border:2px dashed var(--magenta);border-radius:12px;padding:10px 12px}
+.breaks h3{margin:0 0 6px;font-size:1rem;color:var(--magenta)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.tog input{margin-top:5px;accent-color:var(--magenta);width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.btn:focus-visible,.pad button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px;margin-left:auto}
+.pad button{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;font-size:1.1rem;cursor:pointer;touch-action:none}
+.pad button.on{background:var(--orange);border-color:var(--orange);color:#1E2A5A}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* Lower */
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.tree{font:14px/1.7 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.tree div{white-space:pre}
+.tree .off{text-decoration:line-through;color:var(--ink-soft)}
+.tree .t{color:var(--ink-soft)}
+.wire{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:14px "JetBrains Mono",monospace;margin:0 0 12px;padding:8px 12px;border-radius:10px;border:2px solid var(--teal)}
+.wire.off{border-style:dashed;border-color:var(--magenta);color:var(--ink-soft)}
+.wire.off .arrowtx{text-decoration:line-through}
+.log{font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:10px 12px;height:150px;overflow-y:auto;margin:12px 0 0}
+.log .em{color:var(--code-num)} .log .bad{color:#FF8DB0} .log .dim{color:var(--code-dim)}
+.line.fire{background:var(--run);border-left-color:var(--orange)}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+.line.err{background:rgba(224,68,124,.28);border-left-color:var(--magenta)}
+.vars table{width:100%;border-collapse:collapse;font-size:.95rem}
+.vars th{text-align:left;font-size:.82rem;color:var(--ink-soft);font-weight:700;border-bottom:1px solid var(--rule);padding:4px 6px}
+.vars td{padding:5px 6px;border-bottom:1px solid var(--rule)}
+.vars{background:var(--bg);border-radius:10px;padding:8px 10px;min-height:90px;overflow-x:auto}
+.scope{font-size:.75rem;color:var(--ink-soft)}
+.now{border-left:4px solid var(--orange);padding:4px 0 4px 12px;margin:12px 0;min-height:52px}
+.stack{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px;min-height:1.2em}
+.log{height:auto;min-height:90px;max-height:180px}
+.bad{color:var(--magenta)} .log .bad{color:#FF8DB0}
+.dim{color:var(--ink-soft)} .log .dim{color:var(--code-dim)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.pos{font:600 .85rem "JetBrains Mono",monospace;color:var(--ink-soft);margin-left:auto}
+h3.sub{font-size:.95rem;margin:14px 0 6px}
+.str{color:#FFB3C7}
+.dirpad{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.dirpad button{height:44px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:10px;font:600 .95rem "JetBrains Mono",monospace;cursor:pointer}.dirpad button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#1E2A5A}.dirpad button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How vectors move things</h1>
+    <p class="src">Zenva Intro to Godot 4 · Vectors lesson · <span class="nav"><a href="index.html">All code cards</a></span></p>
+  </header>
+  <div class="grid">
+    <section class="panel" aria-labelledby="codeh">
+      <h2 id="codeh">The script</h2>
+      <div class="code" id="code" role="list"></div>
+      <div class="note" aria-live="polite" id="note"><p class="which">Pick a line</p><p>Select any line to see what it does. The controls on the right rewrite lines 3, 4 and 7.</p></div>
+    </section>
+    <section class="panel" aria-labelledby="sandh">
+      <h2 id="sandh">Try it</h2>
+      <canvas id="arena" width="640" height="300" aria-label="The sprite moves on its own according to the script."></canvas>
+      <div class="readout">
+        <div><span>delta (seconds)</span><b id="dl">0.0167</b></div>
+        <div><span>position</span><b id="pos">0, 0</b></div>
+        <div><span>actual speed (px/s)</span><b id="act">0</b></div>
+      </div>
+      <div class="controls">
+        <div class="row" style="align-items:flex-start;gap:18px">
+          <div><p style="margin:0 0 6px;font-weight:700">direction</p>
+            <div class="dirpad" id="dirpad" role="group" aria-label="Choose a direction"></div></div>
+          <div style="flex:1;min-width:200px">
+            <label class="slider">speed <input type="range" id="speed" min="0" max="300" step="25" value="100"><span class="speedval" id="speedval">100</span></label>
+            <p style="margin:12px 0 6px;font-weight:700">Pretend computer speed</p>
+            <div class="row" role="radiogroup" aria-label="Frames per second" id="fpsrow">
+              <label class="tog" style="margin:0"><input type="radio" name="fps" value="30">30 fps</label>
+              <label class="tog" style="margin:0"><input type="radio" name="fps" value="60" checked>60 fps</label>
+              <label class="tog" style="margin:0"><input type="radio" name="fps" value="144">144 fps</label>
+            </div>
+          </div>
+        </div>
+        <div class="breaks"><h3>Break it on purpose</h3>
+          <label class="tog"><input type="checkbox" id="noDelta"><span>Delete <code>* delta</code> (line 7)</span></label></div>
+        <div class="row"><button class="btn ghost" id="resetBtn">Back to center</button></div>
+        <p class="hint">The sprite wraps around to the other side at the edges.</p>
+      </div>
+    </section>
+  </div>
+  <div class="lower">
+    <section class="panel"><h2>Use this card when…</h2><ul>
+      <li>Something moves the wrong way (especially up vs. down)</li>
+      <li>Movement speed changes on a different computer</li>
+      <li>Diagonal movement is faster than straight movement</li>
+      <li>Something zooms off screen instantly</li></ul></section>
+    <section class="panel"><h2>Predict, then test</h2>
+      <p style="margin:0">Direction <code>(1, 1)</code>, speed 100. How many pixels per second does the sprite actually travel? Decide, then check the readout.</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="ansBtn" aria-expanded="false" aria-controls="ans">Show the answer</button></div>
+      <div class="answer" id="ans" hidden><b>About 141.</b> It moves 100 right <i>and</i> 100 down every second. The diagonal of that square is about 141. <code>direction.normalized()</code> fixes this; look it up in the Godot docs.</div></section>
+    <section class="panel"><h2>Still stuck? Ask AI to explain</h2>
+      <p class="prompt" id="prompt">I'm learning Godot 4 GDScript. Explain this concept in beginner-friendly language, ask me one question to check my understanding, and give me a hint without writing the complete solution: what Vector2 direction, speed, and delta each do in position += direction * delta * speed. Use the same syntax as my code. If you show a different way to write something, say whether it works exactly the same or how it differs.</p>
+      <p class="hint" style="margin:0 0 10px">The script from this card is added to the end when you copy.</p>
+      <div class="row"><button class="btn" id="copyBtn">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div></section>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const K=s=>'<span class="kw">'+s+'</span>',N=s=>'<span class="num">'+s+'</span>',T=s=>'<span class="ty">'+s+'</span>';
+let dx=1,dy=1,speed=100,fps=60,noDelta=false,selected=-1,lineEls=[];
+function code(){return[
+ {h:K('extends')+' '+T('Sprite2D'),n:'The script is on a Sprite2D, so it can change the sprite\'s <code>position</code> directly.'},
+ {h:''},
+ {h:K('var')+' speed : '+T('float')+' = '+N(speed),n:'How far to move in one second, in pixels, along each axis. With a diagonal direction like (1, 1), the sprite moves 100 right <i>and</i> 100 down each second, which covers about 141 pixels. The actual speed readout shows this.'},
+ {h:K('var')+' direction = '+T('Vector2')+'('+N(dx)+', '+N(dy)+')',n:'A <code>Vector2</code> holds two numbers: x (positive is right) and y. In Godot 2D, <b>positive y is down</b>, so <code>(0, -1)</code> is up.<br><br><b>Same thing, different syntax:</b> <code>Vector2.RIGHT</code>, <code>Vector2.UP</code>, and similar names are shortcuts for these values. You may also see <code>direction.normalized()</code>, which keeps the direction but makes diagonals move at the same speed as straight lines.'},
+ {h:''},
+ {h:K('func')+' _process(delta):',n:'Runs every frame. <code>delta</code> is the number of seconds since the last frame: about 0.0167 at 60 frames per second, but different on a slower or faster computer.'},
+ {h:'    position += direction'+(noDelta?'':' * delta')+' * speed',n:noDelta?'Without <code>delta</code>, the sprite moves <code>speed</code> pixels <i>every frame</i>. A faster computer runs more frames, so the sprite goes faster. Try the fps buttons.':'Moves the sprite a small step each frame. direction picks the way, speed the distance per second, and delta shrinks it to this frame\'s share, so movement looks the same at any frame rate.<br><br><b>Same thing, different syntax:</b> <code>position = position + direction * delta * speed</code>.'}];}
+function render(){
+ const c=$('code');c.innerHTML='';const L=code();
+ lineEls=L.map((l,i)=>{const blank=!l.h;const b=document.createElement(blank?'div':'button');b.className='line'+(blank?' blank':'');b.setAttribute('role','listitem');
+  b.innerHTML='<span class="no">'+(i+1)+'</span><span class="tx">'+(l.h||' ')+'</span>';if(!blank){b.type='button';b.addEventListener('click',()=>sel(i));}c.appendChild(b);return b;});
+ if(selected>=0){lineEls[selected].classList.add('sel');$('note').innerHTML='<p class="which">Line '+(selected+1)+'</p><p>'+L[selected].n+'</p>';}
+}
+function sel(i){selected=i;render();}
+// direction pad
+const pad=$('dirpad');
+for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const b=document.createElement('button');b.type='button';
+ b.textContent=(x===0&&y===0)?'0,0':['↖','↑','↗','←','','→','↙','↓','↘'][(y+1)*3+(x+1)];b.setAttribute('aria-label','direction '+x+', '+y);
+ b.addEventListener('click',()=>{dx=x;dy=y;markPad();sel(3);});b.dataset.x=x;b.dataset.y=y;pad.appendChild(b);}
+function markPad(){pad.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.x===dx&&+b.dataset.y===dy)?'true':'false'));}
+markPad();
+$('speed').addEventListener('input',e=>{speed=+e.target.value;$('speedval').textContent=speed;sel(2);});
+document.querySelectorAll('input[name=fps]').forEach(r=>r.addEventListener('change',()=>{fps=+r.value;sel(5);}));
+$('noDelta').addEventListener('change',e=>{noDelta=e.target.checked;sel(6);});
+const W=640,H=300,cv=$('arena'),ctx=cv.getContext('2d');
+let px=W/2,py=H/2,trail=[],acc=0,last=performance.now(),dist=0,distT=0,shown=0;
+$('resetBtn').addEventListener('click',()=>{px=W/2;py=H/2;trail=[];});
+let colors={};function rc(){const s=getComputedStyle(document.documentElement);['--arena','--arena-grid','--player','--arrow','--ink-soft'].forEach(k=>colors[k]=s.getPropertyValue(k).trim());}
+rc();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rc);
+function frame(){const d=1/fps;const sx=dx*(noDelta?1:d)*speed,sy=dy*(noDelta?1:d)*speed;px+=sx;py+=sy;dist+=Math.hypot(sx,sy);
+ px=((px%W)+W)%W;py=((py%H)+H)%H;trail.push([px,py]);if(trail.length>40)trail.shift();}
+function draw(){
+ ctx.fillStyle=colors['--arena'];ctx.fillRect(0,0,W,H);ctx.strokeStyle=colors['--arena-grid'];ctx.lineWidth=1;
+ for(let x=40;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+ for(let y=40;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ ctx.fillStyle=colors['--ink-soft'];trail.forEach((t,i)=>{ctx.globalAlpha=i/trail.length*.5;ctx.beginPath();ctx.arc(t[0],t[1],2.5,0,7);ctx.fill();});ctx.globalAlpha=1;
+ if(dx||dy){const m=Math.hypot(dx,dy),len=36*m,ux=dx/m,uy=dy/m,ex=px+ux*len,ey=py+uy*len;ctx.strokeStyle=colors['--arrow'];ctx.fillStyle=colors['--arrow'];ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ex,ey);ctx.stroke();ctx.beginPath();ctx.moveTo(ex+ux*9,ey+uy*9);ctx.lineTo(ex-uy*6,ey+ux*6);ctx.lineTo(ex+uy*6,ey-ux*6);ctx.closePath();ctx.fill();}
+ ctx.fillStyle=colors['--player'];ctx.beginPath();ctx.roundRect(px-14,py-14,28,28,6);ctx.fill();
+ $('dl').textContent=(1/fps).toFixed(4);$('pos').textContent=Math.round(px)+', '+Math.round(py);$('act').textContent=Math.round(shown);
+}
+function loop(now){const el=Math.min(.25,(now-last)/1000);last=now;acc+=el;distT+=el;
+ while(acc>=1/fps){frame();acc-=1/fps;}
+ if(distT>=0.5){shown=dist/distT;dist=0;distT=0;}
+ draw();requestAnimationFrame(loop);}
+render();requestAnimationFrame(loop);
+const ansBtn=$('ansBtn'),ans=$('ans');ansBtn.addEventListener('click',()=>{const o=ans.hidden;ans.hidden=!o;ansBtn.setAttribute('aria-expanded',o);ansBtn.textContent=o?'Hide the answer':'Show the answer';});
+$('copyBtn').addEventListener('click',async()=>{const st=$('copyStatus');const s=lineEls.map(e=>e.querySelector('.tx').textContent).join('\n');
+ try{await navigator.clipboard.writeText($('prompt').textContent+'\n\nMy code:\n'+s);st.textContent='Copied with the script';}catch(e){st.textContent='Select the text above and copy it';}});
+</script>
+</body>
+</html>
