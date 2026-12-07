@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Debugging Scavenger Hunt &middot; Godot Code Cards</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --good:#1E8F4E; --bad:#D1453B;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE; --good:#4ED28A; --bad:#FF8DB0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE; --good:#4ED28A; --bad:#FF8DB0;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:10px}
+h1{font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+.intro{color:var(--ink-soft);margin:10px 0 10px}
+.howto{border-left:4px solid var(--teal);padding:8px 14px;background:var(--surface);border:1px solid var(--rule);border-radius:0 12px 12px 0;margin:0 0 22px}
+.howto p{margin:4px 0}
+.progress{font:600 .9rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px 18px 20px;margin-bottom:18px}
+.card h2{font-size:1.1rem;margin:0 0 2px}
+.tag{font:600 .75rem "JetBrains Mono",monospace;color:var(--teal);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px}
+.tag.bonus{color:var(--purple)}
+.goround{display:inline-flex;align-items:center;gap:6px;font-weight:700;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:10px;padding:9px 14px;margin:12px 0 0}
+.switchline{color:var(--ink-soft);font-size:.92rem;margin:6px 0 0}
+.switchline code{font-family:"JetBrains Mono",monospace;font-size:.95em}
+fieldset{border:0;padding:0;margin:14px 0 0}
+legend{font-weight:700;margin-bottom:6px;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.explain{display:none;margin-top:12px;border-left:4px solid var(--teal);padding:8px 14px;background:var(--bg);border-radius:0 10px 10px 0}
+.explain.show{display:block}
+.explain p{margin:0}
+.verify{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;cursor:pointer;padding-top:10px;border-top:1px dashed var(--rule)}
+.verify input{margin-top:4px;accent-color:var(--good);width:18px;height:18px}
+.verify span{color:var(--ink-soft);font-size:.92rem}
+.card.done{border-color:var(--good)}
+.lower{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:22px;margin-top:26px}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header><h1>Debugging Scavenger Hunt</h1><p class="nav"><a href="index.html">&larr; Early Finishers</a></p></header>
+<p class="intro">This isn't a quiz with made-up code &mdash; every item below sends you into one of the real, working Code Cards and has you flip one of its actual "Break it on purpose" switches. You're checking whether you can predict what a real Godot script will do before you see it happen.</p>
+<div class="howto"><p><b>For each one:</b> read the symptom, write down (or just decide) what you think causes it, then open the card in a new tab and flip the switch it names. Reveal the real explanation to check yourself, then come back and tick it off.</p></div>
+<p class="progress" id="progress">0 of 9 checked off</p>
+<div id="hunt"></div>
+<div class="lower">
+<section class="panel">
+  <h2>Still stuck on one? Ask AI to explain</h2>
+  <p class="prompt" id="prompt">I'm learning Godot 4 GDScript and working through a debugging exercise. I'll describe a symptom in my game. Explain in beginner-friendly language what general category of bug usually causes that kind of symptom (for example: a missing function call, a signal that was never connected, a variable with the wrong type, or a loop that isn't doing what I think). Ask me one question to check my understanding, and give me a hint without just telling me the fix outright.</p>
+  <div class="row"><button class="btn" id="copyBtn">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div>
+</section>
+</div>
+</div>
+<script>
+const items = [
+{
+  tag:"Movement &middot; CharacterBody2D", card:"../movement.html", cardName:"Player movement",
+  title:"1. The player never moves",
+  symptom:"On the real Player movement card, flip the switch that deletes a specific line. Which switch makes the player stop moving entirely, even though the arrow-key readouts still change?",
+  reveal:"Delete <code>move_and_slide()</code>. Setting <code>velocity</code> only stores a number &mdash; <code>move_and_slide()</code> is the one line that actually applies it to the node's position every physics frame."
+},
+{
+  tag:"Movement &middot; velocity", card:"../movement.html", cardName:"Player movement",
+  title:"2. The player never stops",
+  symptom:"On the same card, which switch makes the player keep sliding forever after you let go of the key?",
+  reveal:"Delete the velocity reset. Without resetting <code>velocity</code> to 0 at the start of each frame, every frame adds more speed on top of the last one instead of starting fresh."
+},
+{
+  tag:"Signals &middot; Area2D", card:"../coin.html", cardName:"Collecting a coin",
+  title:"3. The coin ignores the player",
+  symptom:"On the Collecting a coin card, which two switches, tried one at a time, both make the player walk straight through a coin with nothing happening?",
+  reveal:"Delete the CollisionShape2D (the Area2D can no longer sense anything), or disconnect the <code>body_entered</code> signal (the function is defined but Godot never calls it). Either one alone is enough to break it."
+},
+{
+  tag:"Signals &middot; queue_free", card:"../coin.html", cardName:"Collecting a coin",
+  title:"4. The coin sits there forever",
+  symptom:"On the same card, which switch makes the coin's signal still fire (watch the event log and the score) but the coin never actually disappears?",
+  reveal:"Delete <code>queue_free()</code>. The signal firing and the node being removed are two separate things &mdash; <code>queue_free()</code> is the line that removes the node."
+},
+{
+  tag:"Variables &middot; types", card:"../variables.html", cardName:"Variables & operators",
+  title:"5. The score loses its cents",
+  symptom:"On the Variables & operators card, what do you have to change about how <code>money</code> is declared so that a decimal amount stops getting silently rounded down?",
+  reveal:"Change its declared type from <code>int</code> to <code>float</code>. An <code>int</code> can only ever hold whole numbers; Godot doesn't error when you add a decimal to one, it just drops the decimal part."
+},
+{
+  tag:"Conditions &middot; order", card:"../conditions.html", cardName:"Conditions",
+  title:"6. The wrong message prints",
+  symptom:"On the Conditions card, which change to the order of the checks makes a high score print the wrong, less-impressive message?",
+  reveal:"Put a low-bar check first (for example <code>score &gt; 0</code>) ahead of a more specific one (<code>score &gt; 90</code>). Godot checks <code>if</code>/<code>elif</code> top to bottom and stops at the first true one, so the most specific condition always has to come first."
+},
+{
+  tag:"Functions &middot; return", card:"../functions.html", cardName:"Functions",
+  title:"7. The Output shows &lt;null&gt;",
+  symptom:"On the Functions card, which switch makes a function that clearly calculates the right value still print <code>&lt;null&gt;</code> when you call it?",
+  reveal:"Delete <code>return sum</code>. Calculating a value inside a function doesn't send it anywhere on its own &mdash; <code>return</code> is what hands the value back to whoever called the function."
+},
+{
+  tag:"Vectors &middot; delta", card:"../vectors.html", cardName:"Vectors",
+  title:"8. It works on your computer, not your classmate's",
+  symptom:"On the Vectors card, which switch, combined with changing the frame rate, makes the exact same project move at different real-world speeds on different computers?",
+  reveal:"Delete <code>* delta</code>, then compare 30fps against 144fps. <code>delta</code> is the real time, in seconds, since the last frame; multiplying by it is what keeps movement speed tied to real seconds instead of to how fast a particular computer can render."
+},
+{
+  tag:"Loops &middot; preload &middot; instantiate", card:"../loops.html", cardName:"Loops, preload & instantiate", bonus:true,
+  title:"9. Bonus: nothing spawns, or it all spawns in one spot",
+  symptom:"On the Loops, preload &amp; instantiate card (ties into the Mini-Projects Star System with Loops video), which switch makes every star stack in the exact same spot, and which one makes <code>spawn_count</code> stop mattering entirely?",
+  reveal:"Deleting the position lines stacks every star at (0, 0), its default position. Deleting the <code>for</code> loop makes the script spawn exactly one star no matter what <code>spawn_count</code> is set to, since the loop is what's supposed to repeat the spawning code."
+}
+];
+
+const root = document.getElementById('hunt');
+let solved = 0;
+const progressEl = document.getElementById('progress');
+
+items.forEach((it,idx)=>{
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="tag ${it.bonus?'bonus':''}">${it.tag}</span>
+    <h2>${it.title}</h2>
+    <p>${it.symptom}</p>
+    <a class="goround" href="${it.card}" target="_blank" rel="noopener">Open ${it.cardName} &rarr;</a>
+    <div class="row">
+      <button class="btn ghost" id="reveal${idx}">Reveal the explanation</button>
+    </div>
+    <div class="explain" id="explain${idx}"><p>${it.reveal}</p></div>
+    <label class="verify"><input type="checkbox" id="done${idx}"><span>I opened the card, flipped the switch, and watched it happen.</span></label>`;
+  root.appendChild(card);
+
+  card.querySelector('#reveal'+idx).addEventListener('click', ()=>{
+    card.querySelector('#explain'+idx).classList.add('show');
+  });
+  const chk = card.querySelector('#done'+idx);
+  chk.addEventListener('change', ()=>{
+    if(chk.checked){ solved++; card.classList.add('done'); }
+    else { solved--; card.classList.remove('done'); }
+    progressEl.textContent = solved + ' of ' + items.length + ' checked off';
+  });
+});
+
+document.getElementById('copyBtn').addEventListener('click', async()=>{
+  const st=document.getElementById('copyStatus');
+  try{ await navigator.clipboard.writeText(document.getElementById('prompt').textContent); st.textContent='Copied'; }
+  catch(e){ st.textContent='Select the text above and copy it'; }
+});
+</script>
+</body></html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crossword &middot; Godot Code Cards</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --good:#1E8F4E; --bad:#D1453B; --cell:#FFFFFF; --cell-ink:#1E2A5A; --blocked:transparent;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --good:#4ED28A; --bad:#FF8DB0;
+    --cell:#1A2244; --cell-ink:#EEF0F8;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --good:#4ED28A; --bad:#FF8DB0;
+  --cell:#1A2244; --cell-ink:#EEF0F8;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:10px}
+h1{font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+.intro{color:var(--ink-soft);margin:10px 0 20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.gridwrap{overflow-x:auto}
+table.cw{border-collapse:collapse;margin:0 auto}
+table.cw td{width:34px;height:34px;padding:0;position:relative}
+td.block{background:var(--blocked)}
+td.cell{background:var(--cell);border:1px solid var(--rule)}
+td.cell .num{position:absolute;top:1px;left:2px;font:600 9px "JetBrains Mono",monospace;color:var(--ink-soft);pointer-events:none}
+td.cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;text-transform:uppercase;font:700 16px "JetBrains Mono",monospace;color:var(--cell-ink);padding:0;caret-color:var(--teal)}
+td.cell input:focus{outline:2px solid var(--teal);outline-offset:-2px}
+td.cell.right input{background:rgba(30,143,78,.22)}
+td.cell.wrong input{background:rgba(209,69,59,.22)}
+.clues h2{font-size:1.05rem;margin:0 0 8px;color:var(--teal)}
+.clues h2.down{color:var(--purple)}
+.clues ol{margin:0 0 20px;padding-left:1.4em}
+.clues li{margin:6px 0}
+.clues li.done{color:var(--ink-soft);text-decoration:line-through}
+.clues b{font-family:"JetBrains Mono",monospace;margin-right:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.feedback{font-weight:700;margin-left:4px}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--bad)}
+.lower{display:grid;grid-template-columns:1fr;gap:22px;margin-top:22px}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header><h1>Unit 2 Crossword</h1><p class="nav"><a href="index.html">&larr; Early Finishers</a></p></header>
+<p class="intro">17 words from the Godot and GDScript vocabulary used in this unit. Clues describe what each thing <em>does</em>, not just its name &mdash; read carefully.</p>
+<div class="layout">
+<section class="panel gridwrap"><div id="gridhost"></div>
+  <div class="row"><button class="btn" id="check">Check my answers</button><button class="btn ghost" id="reveal">Reveal all</button><span class="feedback" id="fb"></span></div>
+</section>
+<section class="panel clues">
+  <h2>Across</h2><ol id="acrossList"></ol>
+  <h2 class="down">Down</h2><ol id="downList"></ol>
+</section>
+</div>
+<div class="lower">
+<section class="panel">
+  <h2>Still stuck on a clue? Ask AI to explain</h2>
+  <p class="prompt" id="prompt">I'm learning Godot 4 GDScript vocabulary. I'll give you a crossword clue. Explain the concept it's describing in beginner-friendly language and give me a hint toward the word, but don't just tell me the word itself.</p>
+  <div class="row"><button class="btn" id="copyPrompt">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div>
+</section>
+</div>
+</div>
+<script>
+const DATA = {
+ "height": 15, "width": 16,
+ "words": [
+  {"word":"INSTANTIATE","clue":"Turning a scene template into a real node you can add to the tree","row":6,"col":3,"dir":"H","num":10},
+  {"word":"COLLISION","clue":"What Godot calls it when two shapes touch or overlap","row":2,"col":3,"dir":"V","num":5},
+  {"word":"VELOCITY","clue":"The built-in CharacterBody2D property that stores speed and direction","row":0,"col":6,"dir":"V","num":1},
+  {"word":"FUNCTION","clue":"A named block of code you can call, like _ready or _physics_process","row":4,"col":8,"dir":"V","num":8},
+  {"word":"PRELOAD","clue":"Loading a resource like a scene as soon as the script starts, ahead of time","row":1,"col":11,"dir":"V","num":4},
+  {"word":"SIGNAL","clue":"A message a node emits, like body_entered, that other code can listen for","row":10,"col":0,"dir":"H","num":15},
+  {"word":"VECTOR","clue":"A pair of x and y numbers used for position, direction, or velocity","row":5,"col":13,"dir":"V","num":9},
+  {"word":"SPRITE","clue":"The node that shows a 2D image on screen","row":8,"col":0,"dir":"H","num":12},
+  {"word":"EXPORT","clue":"The keyword that puts a script variable in the Inspector","row":1,"col":9,"dir":"H","num":3},
+  {"word":"RETURN","clue":"The keyword a function uses to send a value back to whoever called it","row":3,"col":10,"dir":"H","num":7},
+  {"word":"SCENE","clue":"A saved tree of nodes you can reuse, like a .tscn file","row":10,"col":0,"dir":"V","num":15},
+  {"word":"INPUT","clue":"The built-in object you check to see if a key or button is pressed","row":11,"col":7,"dir":"H","num":16},
+  {"word":"SLIDE","clue":"Short for the function that moves a CharacterBody2D using its velocity","row":9,"col":6,"dir":"H","num":13},
+  {"word":"NODE","clue":"The basic building block of every Godot scene","row":9,"col":12,"dir":"H","num":14},
+  {"word":"AREA","clue":"The 2D node type used to detect overlaps without physical pushing","row":1,"col":4,"dir":"H","num":2},
+  {"word":"ZOOM","clue":"The Camera2D property that controls how close up the view is","row":3,"col":1,"dir":"H","num":6},
+  {"word":"CAMERA","clue":"The 2D node that decides what part of the world is visible","row":6,"col":15,"dir":"V","num":11}
+ ]
+};
+
+const h = DATA.height, w = DATA.width;
+const cells = {}; // "r,c" -> {letter, inputs:[]}
+DATA.words.forEach(item=>{
+  const dr = item.dir==='H'?0:1, dc = item.dir==='H'?1:0;
+  for(let i=0;i<item.word.length;i++){
+    const r = item.row+dr*i, c = item.col+dc*i;
+    const key = r+','+c;
+    if(!cells[key]) cells[key] = { letter:item.word[i] };
+  }
+});
+
+const gridhost = document.getElementById('gridhost');
+const table = document.createElement('table');
+table.className='cw';
+const inputRefs = {};
+for(let r=0;r<h;r++){
+  const tr = document.createElement('tr');
+  for(let c=0;c<w;c++){
+    const key = r+','+c;
+    const td = document.createElement('td');
+    if(cells[key]){
+      td.className='cell';
+      const num = DATA.words.find(it=>it.row===r&&it.col===c);
+      if(num) { const span=document.createElement('span'); span.className='num'; span.textContent=num.num; td.appendChild(span); }
+      const inp = document.createElement('input');
+      inp.maxLength=1;
+      inp.setAttribute('inputmode','text');
+      inp.setAttribute('aria-label','row '+r+' column '+c);
+      inp.addEventListener('input', (e)=>{
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g,'');
+        td.classList.remove('right','wrong');
+        if(e.target.value){
+          const next = findNext(r,c);
+          if(next) next.focus();
+        }
+      });
+      inp.addEventListener('keydown', (e)=>{
+        if(e.key==='Backspace' && !e.target.value){
+          const prev = findPrev(r,c);
+          if(prev) prev.focus();
+        } else if(e.key==='ArrowRight'){ const n=inputRefs[r+','+(c+1)]; if(n) n.focus(); }
+        else if(e.key==='ArrowLeft'){ const n=inputRefs[r+','+(c-1)]; if(n) n.focus(); }
+        else if(e.key==='ArrowDown'){ const n=inputRefs[(r+1)+','+c]; if(n) n.focus(); }
+        else if(e.key==='ArrowUp'){ const n=inputRefs[(r-1)+','+c]; if(n) n.focus(); }
+      });
+      inputRefs[key]=inp;
+      td.appendChild(inp);
+      cells[key].td = td; cells[key].input = inp;
+    } else {
+      td.className='block';
+    }
+    tr.appendChild(td);
+  }
+  table.appendChild(tr);
+}
+gridhost.appendChild(table);
+
+function wordDirAt(r,c){
+  // used to decide advance direction: prefer across if an across word passes through, else down
+  return DATA.words.some(it=> it.dir==='H' && it.row===r && c>=it.col && c<it.col+it.word.length) ? 'H' : 'V';
+}
+function findNext(r,c){
+  const dir = wordDirAt(r,c);
+  const key = dir==='H' ? r+','+(c+1) : (r+1)+','+c;
+  return inputRefs[key] || null;
+}
+function findPrev(r,c){
+  const dir = wordDirAt(r,c);
+  const key = dir==='H' ? r+','+(c-1) : (r-1)+','+c;
+  return inputRefs[key] || null;
+}
+
+// clue lists
+const acrossList = document.getElementById('acrossList');
+const downList = document.getElementById('downList');
+DATA.words.filter(w=>w.dir==='H').sort((a,b)=>a.num-b.num).forEach(it=>{
+  const li=document.createElement('li'); li.innerHTML=`<b>${it.num}.</b> ${it.clue} <span style="color:var(--ink-soft);font-size:.85em">(${it.word.length})</span>`;
+  li.id='clue-a-'+it.num; acrossList.appendChild(li);
+});
+DATA.words.filter(w=>w.dir==='V').sort((a,b)=>a.num-b.num).forEach(it=>{
+  const li=document.createElement('li'); li.innerHTML=`<b>${it.num}.</b> ${it.clue} <span style="color:var(--ink-soft);font-size:.85em">(${it.word.length})</span>`;
+  li.id='clue-d-'+it.num; downList.appendChild(li);
+});
+
+function checkWordDone(it){
+  const dr = it.dir==='H'?0:1, dc = it.dir==='H'?1:0;
+  for(let i=0;i<it.word.length;i++){
+    const r=it.row+dr*i, c=it.col+dc*i;
+    if((inputRefs[r+','+c].value||'')!==it.word[i]) return false;
+  }
+  return true;
+}
+
+function updateClueStrikes(){
+  DATA.words.forEach(it=>{
+    const li = document.getElementById('clue-'+(it.dir==='H'?'a':'d')+'-'+it.num);
+    if(li) li.classList.toggle('done', checkWordDone(it));
+  });
+}
+
+document.getElementById('check').addEventListener('click', ()=>{
+  let total=0, right=0;
+  Object.keys(cells).forEach(key=>{
+    const cell = cells[key];
+    total++;
+    cell.td.classList.remove('right','wrong');
+    if(!cell.input.value) return;
+    if(cell.input.value===cell.letter){ cell.td.classList.add('right'); right++; }
+    else cell.td.classList.add('wrong');
+  });
+  updateClueStrikes();
+  const fb = document.getElementById('fb');
+  if(right===total){ fb.textContent='All 17 words are correct!'; fb.className='feedback good'; }
+  else { fb.textContent = right+' of '+total+' letters correct so far.'; fb.className='feedback bad'; }
+});
+
+document.getElementById('reveal').addEventListener('click', ()=>{
+  Object.keys(cells).forEach(key=>{
+    const cell = cells[key];
+    cell.input.value = cell.letter;
+    cell.td.classList.add('right'); cell.td.classList.remove('wrong');
+  });
+  updateClueStrikes();
+  const fb = document.getElementById('fb');
+  fb.textContent='Answers revealed.'; fb.className='feedback';
+});
+
+document.getElementById('copyPrompt').addEventListener('click', async()=>{
+  const st=document.getElementById('copyStatus');
+  try{ await navigator.clipboard.writeText(document.getElementById('prompt').textContent); st.textContent='Copied'; }
+  catch(e){ st.textContent='Select the text above and copy it'; }
+});
+</script>
+</body></html>

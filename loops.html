@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Card: Loops, Preload &amp; Instantiate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --run:rgba(244,157,44,.22); --sel:rgba(23,163,152,.28);
+  --arena:#101428; --arena-grid:#232B52; --star:#FBF3E4; --arrow:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+    --arena:#05060D; --arena-grid:#1A2040; --star:#FBF3E4;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  --run:rgba(244,157,44,.26); --sel:rgba(23,163,152,.34);
+  --arena:#05060D; --arena-grid:#1A2040; --star:#FBF3E4;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+h2{font-size:1.15rem;margin:0 0 10px}
+.bonus{display:inline-block;font:600 .72rem "JetBrains Mono",monospace;color:var(--purple);border:1.5px solid var(--purple);border-radius:999px;padding:2px 9px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.code{background:var(--code-bg);border-radius:12px;padding:12px 0;overflow-x:auto;font:15px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.line{display:flex;width:100%;min-width:max-content;border:0;background:transparent;color:var(--code-ink);font:inherit;text-align:left;padding:0 16px 0 0;cursor:pointer;border-left:4px solid transparent}
+.line .no{width:3em;flex:none;text-align:right;padding-right:14px;color:var(--code-dim);user-select:none}
+.line .tx{white-space:pre}
+.line:hover{background:rgba(255,255,255,.05)}
+.line:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.line.run{background:var(--run);border-left-color:var(--orange)}
+.line.sel{background:var(--sel);border-left-color:var(--teal)}
+.line.off .tx{color:var(--code-dim);text-decoration:line-through}
+.line.blank{cursor:default}
+.kw{color:var(--code-kw)} .num{color:var(--code-num)} .cm{color:var(--code-dim);font-style:italic} .ty{color:#B9A2F0} .str{color:var(--code-str)}
+.note{margin-top:14px;border-left:4px solid var(--teal);padding:4px 0 4px 14px;min-height:96px}
+.note .which{font:600 .85rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 4px}
+.note p{margin:0}
+.hint{color:var(--ink-soft);font-size:.92rem;margin:10px 0 0}
+.arena-wrap{position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:var(--arena);outline:none;border:2px solid var(--rule)}
+canvas:focus-visible{border-color:var(--teal)}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.readout div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.readout b{display:block;font:600 1.05rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:.82rem;color:var(--ink-soft)}
+.controls{display:grid;gap:12px}
+label.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.speedval{font:600 1rem "JetBrains Mono",monospace;min-width:3.5ch;text-align:right}
+.breaks{border:2px dashed var(--magenta);border-radius:12px;padding:10px 12px}
+.breaks h3{margin:0 0 6px;font-size:1rem;color:var(--magenta)}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.tog input{margin-top:5px;accent-color:var(--magenta);width:18px;height:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.answer{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.status{font-size:.88rem;color:var(--ink-soft);margin-left:6px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How loops spawn many objects</h1>
+    <p class="src">Zenva Godot 4 Mini-Projects &middot; Star System with Loops &middot; <code>loops.gd</code> &middot; <span class="nav"><a href="coin.html" target="_blank" rel="noopener">Previous card: collecting a coin</a> &middot; <a href="index.html">All code cards</a></span></p>
+  </header>
+  <span class="bonus">Bonus &middot; early finishers</span>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="codeh">
+      <h2 id="codeh">The script</h2>
+      <div class="code" id="code" role="list"></div>
+      <div class="note" aria-live="polite" id="note">
+        <p class="which">Pick a line</p>
+        <p>Select any line of code to see what it does. Lines light up orange while that part of the loop is running.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="sandh">
+      <h2 id="sandh">Try it</h2>
+      <div class="arena-wrap">
+        <canvas id="arena" width="640" height="360" aria-label="Star field sandbox showing instantiated stars"></canvas>
+      </div>
+      <div class="readout">
+        <div><span>instantiate() calls</span><b id="rCalls">0</b></div>
+        <div><span>added to the tree</span><b id="rAdded">0</b></div>
+        <div><span>last i</span><b id="rLastI">&ndash;</b></div>
+      </div>
+      <div class="controls">
+        <label class="slider">spawn_count
+          <input type="range" id="count" min="1" max="300" step="1" value="50" aria-describedby="counthelp">
+          <span class="speedval" id="countval">50</span>
+        </label>
+        <p class="hint" id="counthelp" style="margin:-6px 0 0">Changes line 2. This is the only number you need to touch to spawn more or fewer stars.</p>
+        <div class="breaks">
+          <h3>Break it on purpose</h3>
+          <label class="tog"><input type="checkbox" id="noLoop"><span>Delete the <code>for</code> loop (just spawn once)</span></label>
+          <label class="tog"><input type="checkbox" id="noAddChild"><span>Delete <code>add_child(star)</code> (line 9)</span></label>
+          <label class="tog"><input type="checkbox" id="noRandPos"><span>Delete the position lines (lines 10&ndash;11)</span></label>
+        </div>
+        <div class="row">
+          <button class="btn" id="runBtn">Run _ready() again</button>
+        </div>
+        <p class="hint">This replays <code>_ready()</code> from scratch, the way reloading the scene would.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="panel">
+      <h2>Use this card when&hellip;</h2>
+      <ul>
+        <li>Only one object ever appears, no matter how high you set the count</li>
+        <li>Objects are created with no error, but nothing shows up on screen</li>
+        <li>Every spawned object is stacked in the exact same spot</li>
+        <li>You're copy-pasting the same five lines over and over to make more of something</li>
+      </ul>
+      <p class="hint">A yellow warning never shows up for this bug &mdash; an un-added node is simply invisible, not broken. If count doesn't seem to matter, suspect the loop first.</p>
+    </section>
+    <section class="panel">
+      <h2>Predict, then test</h2>
+      <p style="margin:0">Set <code>spawn_count</code> to 5. How many times does the code inside the <code>for</code> loop run, and what is <code>i</code> on the very last run?</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="ansBtn" aria-expanded="false" aria-controls="ans">Show the answer</button></div>
+      <div class="answer" id="ans" hidden><b>5 times, and i is 4 on the last run.</b> <code>for i in 5</code> is shorthand for <code>for i in range(5)</code>: i starts at 0 and stops right before it reaches 5, so it only ever reaches 4, not 5.</div>
+    </section>
+    <section class="panel">
+      <h2>Still stuck? Ask AI to explain</h2>
+      <p class="prompt" id="prompt">I'm learning Godot 4 GDScript. Explain this concept in beginner-friendly language, ask me one question to check my understanding, and give me a hint without writing the complete solution: why my script uses preload() and a for loop with instantiate() and add_child() to spawn many copies of a scene, instead of placing each one by hand. Use the same syntax as my code. If you show a different way to write something, say whether it works exactly the same or how it differs.</p>
+      <p class="hint" style="margin:0 0 10px">The script from this card is added to the end when you copy.</p>
+      <div class="row"><button class="btn" id="copyBtn">Copy prompt</button><span class="status" id="copyStatus" aria-live="polite"></span></div>
+    </section>
+  </div>
+</div>
+
+<script>
+// ---- Script lines ----
+const LINES = [
+  {h:'<span class="kw">extends</span> <span class="ty">Node2D</span>', n:'This script sits on a plain Node2D &mdash; just a position in the 2D tree. It doesn\'t need <code>velocity</code> or <code>move_and_slide()</code> like a CharacterBody2D; its whole job is to create other nodes.'},
+  {h:'<span class="kw">@export</span> <span class="kw">var</span> spawn_count: <span class="ty">int</span> = <span class="num" id="scTxt">50</span>', n:'A typed integer, shown in the Inspector because of <code>@export</code>. This is the one number that controls how many stars get made. Try the slider.'},
+  {h:'', blank:true},
+  {h:'<span class="kw">var</span> star_scene: <span class="ty">PackedScene</span> = <span class="kw">preload</span>(<span class="str">"res://Star.tscn"</span>)', n:'<code>preload</code> loads the Star scene into memory as soon as this script starts, before <code>_ready()</code> even runs. A scene is a template, not an object you can drop straight into the game &mdash; it has to be turned into a real node first with <code>instantiate()</code>.<br><br><b>Same thing, different syntax:</b> <code>load("res://Star.tscn")</code> loads the same file, but only at the moment that line actually runs, not ahead of time. For something you need right away, <code>preload</code> is simpler; for something you might never need, <code>load</code> can save memory.'},
+  {h:'', blank:true},
+  {h:'<span class="kw">func</span> _ready():', n:'Godot calls this once, automatically, the moment this node enters the scene tree. Everything indented below runs exactly one time, not every frame like <code>_physics_process</code>.'},
+  {h:'    <span class="kw">for</span> i <span class="kw">in</span> spawn_count:', n:'A for loop. <code>i</code> starts at 0 and counts up by 1 each pass, stopping right before it reaches <code>spawn_count</code>. With spawn_count at 50, everything indented under this line runs 50 times, and <code>i</code> takes the values 0 through 49. Delete this in the sandbox and watch the loop collapse to a single pass.', role:'loop'},
+  {h:'        <span class="kw">var</span> star = star_scene.<span class="kw">instantiate</span>()', n:'Turns the preloaded template into one real, independent node. Nothing is visible yet &mdash; an instantiated node that isn\'t in the tree doesn\'t exist as far as the running game is concerned.', role:'loop'},
+  {h:'        add_child(star)', n:'Adds the new star as a child of this node. This is what actually puts it in the scene tree and makes it appear and update. Delete this line in the sandbox: watch <code>instantiate()</code> keep counting while nothing shows up on screen.', role:'addchild'},
+  {h:'        star.position.x = randf_range(<span class="num">-280</span>, <span class="num">280</span>)', n:'Picks a random decimal between &minus;280 and 280 for this star\'s horizontal position. Every star gets its own random call, so they land in different spots.', role:'randpos'},
+  {h:'        star.position.y = randf_range(<span class="num">-150</span>, <span class="num">150</span>)', n:'Same idea for the vertical position, with different bounds to match a wider-than-tall screen. Delete this line and the one above it: every star keeps the position it was created with, (0, 0).', role:'randpos'},
+  {h:'        <span class="kw">var</span> star_scale = randf_range(<span class="num">0.5</span>, <span class="num">1.0</span>)', n:'A local variable, just for this one star, holding a random number between 0.5 and 1.0 for how much to shrink it.'},
+  {h:'        star.scale.x = star_scale', n:'Applies that random shrink to the horizontal scale.'},
+  {h:'        star.scale.y = star_scale', n:'Applies the same number to the vertical scale too. Using the same variable on both axes keeps the star\'s proportions correct instead of stretching it sideways or squashing it.'}
+];
+const codeEl=document.getElementById('code'), noteEl=document.getElementById('note');
+const lineEls=LINES.map((L,i)=>{
+  const b=document.createElement(L.blank?'div':'button');
+  b.className='line'+(L.blank?' blank':''); b.setAttribute('role','listitem');
+  b.innerHTML='<span class="no">'+(i+1)+'</span><span class="tx">'+(L.h||' ')+'</span>';
+  if(!L.blank){b.type='button';b.addEventListener('click',()=>select(i));}
+  codeEl.appendChild(b); return b;
+});
+let selected=-1;
+function select(i){
+  if(selected>=0)lineEls[selected].classList.remove('sel');
+  selected=i; lineEls[i].classList.add('sel');
+  noteEl.innerHTML='<p class="which">Line '+(i+1)+'</p><p>'+LINES[i].n+'</p>';
+}
+
+// ---- Controls ----
+const countIn=document.getElementById('count'), noLoop=document.getElementById('noLoop'), noAddChild=document.getElementById('noAddChild'), noRandPos=document.getElementById('noRandPos');
+let spawnCount=50;
+countIn.addEventListener('input',()=>{spawnCount=+countIn.value;document.getElementById('countval').textContent=spawnCount;document.getElementById('scTxt').textContent=spawnCount;runReady();});
+function syncBreaks(){
+  LINES.forEach((L,i)=>{
+    if(L.role==='loop') lineEls[i].classList.toggle('off', noLoop.checked);
+    if(L.role==='addchild') lineEls[i].classList.toggle('off', noAddChild.checked);
+    if(L.role==='randpos') lineEls[i].classList.toggle('off', noRandPos.checked);
+  });
+}
+noLoop.addEventListener('change',()=>{syncBreaks();select(6);runReady();});
+noAddChild.addEventListener('change',()=>{syncBreaks();select(8);runReady();});
+noRandPos.addEventListener('change',()=>{syncBreaks();select(9);runReady();});
+document.getElementById('runBtn').addEventListener('click',runReady);
+
+// ---- Simulation ----
+const W=640,H=360;
+let stars=[]; // each: {x,y,scale,added}
+let calls=0, added=0, lastI=null;
+function rnd(a,b){return a+Math.random()*(b-a);}
+function runReady(){
+  stars=[]; calls=0; added=0; lastI=null;
+  const iterations = noLoop.checked ? 1 : spawnCount;
+  for(let i=0;i<iterations;i++){
+    calls++; lastI=i;
+    const star={x:0,y:0,scale:rnd(0.5,1.0),added:!noAddChild.checked};
+    if(!noRandPos.checked){ star.x = rnd(-280,280); star.y = rnd(-150,150); }
+    if(star.added){ stars.push(star); added++; }
+  }
+  document.getElementById('rCalls').textContent=calls;
+  document.getElementById('rAdded').textContent=added;
+  document.getElementById('rLastI').textContent = lastI===null? '–' : lastI;
+  // flash the lines that "ran"
+  lineEls.forEach(el=>el.classList.remove('run'));
+  [6,7,8,9,10].forEach(i=>{ if(!lineEls[i].classList.contains('off')) lineEls[i].classList.add('run'); });
+  setTimeout(()=>lineEls.forEach(el=>el.classList.remove('run')), 450);
+}
+
+let colors={};
+function readColors(){const s=getComputedStyle(document.documentElement);['--arena','--arena-grid','--star'].forEach(k=>colors[k]=s.getPropertyValue(k).trim());}
+readColors(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+
+function drawStar(ctx,cx,cy,r){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const ang = Math.PI/5*i - Math.PI/2;
+    const rad = i%2===0 ? r : r*0.45;
+    const x = cx+Math.cos(ang)*rad, y = cy+Math.sin(ang)*rad;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+const canvas=document.getElementById('arena'), ctx=canvas.getContext('2d');
+function draw(){
+  ctx.fillStyle=colors['--arena'];ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=colors['--arena-grid'];ctx.lineWidth=1;
+  for(let x=40;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=40;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle=colors['--star'];
+  stars.forEach(s=>{
+    drawStar(ctx, W/2+s.x, H/2+s.y, 6*s.scale+2);
+  });
+  requestAnimationFrame(draw);
+}
+runReady();
+requestAnimationFrame(draw);
+
+// ---- Lower panels ----
+const ansBtn=document.getElementById('ansBtn'),ans=document.getElementById('ans');
+ansBtn.addEventListener('click',()=>{const open=ans.hidden;ans.hidden=!open;ansBtn.setAttribute('aria-expanded',open);ansBtn.textContent=open?'Hide the answer':'Show the answer';});
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const st=document.getElementById('copyStatus');
+  const script=lineEls.map(el=>el.querySelector('.tx').textContent).join('\n');
+  try{await navigator.clipboard.writeText(document.getElementById('prompt').textContent+'\n\nMy code:\n'+script);st.textContent='Copied with the script';}
+  catch(e){st.textContent='Select the text above and copy it';}
+});
+</script>
+</body>
+</html>

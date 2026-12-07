@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Order &middot; Godot Code Cards</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  --good:#1E8F4E; --bad:#D1453B;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE; --good:#4ED28A; --bad:#FF8DB0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE; --good:#4ED28A; --bad:#FF8DB0;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:10px}
+h1{font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+.intro{color:var(--ink-soft);margin:10px 0 24px}
+.progress{font:600 .9rem "JetBrains Mono",monospace;color:var(--teal);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px 18px 20px;margin-bottom:22px}
+.card h2{font-size:1.1rem;margin:0 0 2px}
+.tag{font:600 .75rem "JetBrains Mono",monospace;color:var(--teal);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px}
+.card p.goal{color:var(--ink-soft);margin:6px 0 14px}
+.lines{list-style:none;margin:0;padding:0;background:var(--code-bg);border-radius:12px;overflow:hidden}
+.lines li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.08);color:var(--code-ink);font:15px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.lines li:last-child{border-bottom:0}
+.lines li.correct-pos{box-shadow:inset 4px 0 0 var(--good)}
+.lines li.wrong-pos{box-shadow:inset 4px 0 0 var(--bad)}
+.lines .tx{white-space:pre;flex:1;overflow-x:auto}
+.movebtns{display:flex;gap:4px;flex:none}
+.movebtns button{background:transparent;border:1px solid var(--code-dim);color:var(--code-ink);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:.9rem;line-height:1}
+.movebtns button:disabled{opacity:.3;cursor:default}
+.movebtns button:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button.btn{font:700 .95rem "Atkinson Hyperlegible",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.feedback{font-weight:700;margin-left:4px}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--bad)}
+.explain{display:none;margin-top:14px;border-left:4px solid var(--teal);padding:8px 14px;background:var(--bg);border-radius:0 10px 10px 0}
+.explain.show{display:block}
+.explain p{margin:0}
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:8px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.lower ul{margin:0;padding-left:1.1em}
+.lower li{margin:4px 0}
+.prompt{font-size:.92rem;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header><h1>Code Order</h1><p class="nav"><a href="index.html">&larr; Early Finishers</a></p></header>
+<p class="intro">Every line below belongs to a real, working script &mdash; they're just in the wrong order. Use the arrows to move lines up or down until the script would actually run the way the goal describes, then check it.</p>
+<p class="progress" id="progress">0 of 5 solved</p>
+<div id="puzzles"></div>
+<div class="lower">
+<section class="panel">
+  <h2>Use this page when&hellip;</h2>
+  <ul>
+    <li>You can write the individual lines but aren't sure what order Godot actually needs</li>
+    <li>You want to double-check a script before typing it, instead of after it breaks</li>
+    <li>You're prepping to write one of these from scratch on a quiz</li>
+  </ul>
+</section>
+<section class="panel">
+  <h2>Where this comes from</h2>
+  <p style="margin:0">Puzzles 1&ndash;3 and 5 reinforce the same scripts as the <a href="../movement.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Player movement</a>, <a href="../coin.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Collecting a coin</a>, and <a href="../functions.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Functions</a> code cards. Puzzle 4 matches the <a href="../loops.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">Loops, preload &amp; instantiate</a> bonus card, from the Zenva Mini-Projects Star System with Loops video.</p>
+</section>
+<section class="panel">
+  <h2>Still stuck? Ask AI to explain</h2>
+  <p class="prompt" id="prompt">I'm learning Godot 4 GDScript. I have the right lines for a script but I'm not sure what order they need to run in. Explain, in beginner-friendly language, what general rule decides the order of lines inside a function (for example: a variable has to exist before you can use it, a value has to be calculated before you return it). Ask me one question to check my understanding, and give me a hint without just telling me the order outright.</p>
+  <div class="row"><button class="btn" id="copyPagePrompt">Copy prompt</button><span class="status" id="copyPageStatus" aria-live="polite"></span></div>
+</section>
+</div>
+</div>
+<script>
+const puzzles = [
+{
+  tag:"Movement &middot; CharacterBody2D",
+  title:"1. Make the player move with the arrow keys",
+  goal:"Goal: a CharacterBody2D that reads the arrow keys every physics frame and actually moves.",
+  correct:[
+    "extends CharacterBody2D",
+    "@export var speed = 200",
+    "func _physics_process(delta):",
+    "    var direction = Input.get_vector(\"ui_left\",\"ui_right\",\"ui_up\",\"ui_down\")",
+    "    velocity = direction * speed",
+    "    move_and_slide()"
+  ],
+  explain:"The script has to extend the right class, declare any variables, then define <code>_physics_process</code>, read input, turn that into a velocity, and only then call <code>move_and_slide()</code> &mdash; it needs <code>velocity</code> to already be set."
+},
+{
+  tag:"Signals &middot; Area2D",
+  title:"2. Make a coin disappear when touched",
+  goal:"Goal: an Area2D coin that connects its own signal in _ready, then removes itself when a body enters.",
+  correct:[
+    "extends Area2D",
+    "func _ready():",
+    "    body_entered.connect(_on_body_entered)",
+    "func _on_body_entered(body):",
+    "    queue_free()"
+  ],
+  explain:"The signal has to be connected before it can ever fire, so that line has to be inside <code>_ready</code>, which runs once at the start. The function it connects to can be defined after, since Godot doesn't call it until the signal actually fires."
+},
+{
+  tag:"Functions &middot; variables",
+  title:"3. Track and print a score",
+  goal:"Goal: a score variable, and a function other scripts can call to add to it and show the new total.",
+  correct:[
+    "extends Node",
+    "var score = 0",
+    "func increase_score(amount):",
+    "    score += amount",
+    "    print(score)"
+  ],
+  explain:"<code>score</code> has to exist before any function can change it, so the variable line comes right after <code>extends</code>. Inside the function, the score has to be updated before you print the new value &mdash; printing first would show the old number."
+},
+{
+  tag:"Loops &middot; preload &middot; instantiate",
+  title:"4. Spawn 50 copies of an object",
+  goal:"Goal: load a scene once, then use a for loop to create many copies of it when the game starts. (This is the same pattern from the Mini-Projects Star System with Loops video.)",
+  correct:[
+    "extends Node2D",
+    "var star_scene : PackedScene = preload(\"res://Star.tscn\")",
+    "@export var spawn_count = 50",
+    "func _ready():",
+    "    for i in spawn_count:",
+    "        var star = star_scene.instantiate()",
+    "        add_child(star)"
+  ],
+  explain:"<code>preload</code> has to load the scene template before <code>_ready</code> runs, so it belongs up with the other variables. Inside the loop, each star has to be instantiated before it can be added to the tree &mdash; you can't add a scene that doesn't exist as a node yet."
+},
+{
+  tag:"Functions &middot; return",
+  title:"5. A function that hands back a value",
+  goal:"Goal: a function that adds two numbers and actually gives the result back to whoever called it.",
+  correct:[
+    "extends Node",
+    "func add_numbers(a, b) -> int:",
+    "    var sum = a + b",
+    "    return sum",
+    "func _ready():",
+    "    print(add_numbers(2, 3))"
+  ],
+  explain:"Inside the function, the sum has to be calculated before it can be returned. <code>_ready</code> can be defined after <code>add_numbers</code> &mdash; Godot only cares that <code>add_numbers</code> exists somewhere in the script by the time it's actually called."
+}
+];
+
+function shuffled(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  // guarantee it isn't accidentally already in the correct order
+  if(a.join('|')===arr.join('|')){ [a[0],a[a.length-1]]=[a[a.length-1],a[0]]; }
+  return a;
+}
+
+const root = document.getElementById('puzzles');
+let solved = 0;
+const progressEl = document.getElementById('progress');
+
+puzzles.forEach((p, idx)=>{
+  let order = shuffled(p.correct);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="tag">${p.tag}</span>
+    <h2>${p.title}</h2>
+    <p class="goal">${p.goal}</p>
+    <ul class="lines" id="lines${idx}"></ul>
+    <div class="row">
+      <button class="btn" id="check${idx}">Check order</button>
+      <button class="btn ghost" id="reset${idx}">Shuffle again</button>
+      <span class="feedback" id="fb${idx}"></span>
+    </div>
+    <div class="explain" id="explain${idx}"><p>${p.explain}</p></div>`;
+  root.appendChild(card);
+
+  const list = card.querySelector('#lines'+idx);
+  const fb = card.querySelector('#fb'+idx);
+  const explainBox = card.querySelector('#explain'+idx);
+  let wasSolved = false;
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function render(){
+    list.innerHTML = order.map((line,i)=>`
+      <li data-line="${esc(line)}">
+        <span class="tx">${esc(line)||' '}</span>
+        <span class="movebtns">
+          <button type="button" data-dir="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move up">&uarr;</button>
+          <button type="button" data-dir="down" data-i="${i}" ${i===order.length-1?'disabled':''} aria-label="Move down">&darr;</button>
+        </span>
+      </li>`).join('');
+  }
+  render();
+
+  list.addEventListener('click', (e)=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    const i = parseInt(btn.dataset.i,10);
+    const dir = btn.dataset.dir;
+    const j = dir==='up' ? i-1 : i+1;
+    if(j<0 || j>=order.length) return;
+    [order[i],order[j]] = [order[j],order[i]];
+    render();
+    fb.textContent=''; fb.className='feedback';
+    explainBox.classList.remove('show');
+  });
+
+  card.querySelector('#check'+idx).addEventListener('click', ()=>{
+    const items = list.querySelectorAll('li');
+    let allRight = true;
+    items.forEach((li,i)=>{
+      li.classList.remove('correct-pos','wrong-pos');
+      if(order[i] === p.correct[i]){
+        li.classList.add('correct-pos');
+      } else {
+        li.classList.add('wrong-pos');
+        allRight = false;
+      }
+    });
+    if(allRight){
+      fb.textContent = 'That\'s the right order!';
+      fb.className = 'feedback good';
+      explainBox.classList.add('show');
+      if(!wasSolved){ wasSolved=true; solved++; progressEl.textContent = solved+' of '+puzzles.length+' solved'; }
+    } else {
+      fb.textContent = 'Some lines are still out of place (marked in red).';
+      fb.className = 'feedback bad';
+    }
+  });
+
+  card.querySelector('#reset'+idx).addEventListener('click', ()=>{
+    order = shuffled(p.correct);
+    render();
+    fb.textContent=''; fb.className='feedback';
+    explainBox.classList.remove('show');
+  });
+});
+
+document.getElementById('copyPagePrompt').addEventListener('click', async()=>{
+  const st=document.getElementById('copyPageStatus');
+  try{ await navigator.clipboard.writeText(document.getElementById('prompt').textContent); st.textContent='Copied'; }
+  catch(e){ st.textContent='Select the text above and copy it'; }
+});
+</script>
+</body></html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Early Finishers &middot; Godot Code Cards</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFFFFF; --ink:#1E2A5A; --ink-soft:#4A5580; --rule:#E3D8C4;
+  --code-bg:#1E2A5A; --code-ink:#E9ECF7; --code-dim:#8E98BF; --code-kw:#F49D2C; --code-num:#7FE0D4; --code-str:#E0447C;
+  --teal:#17A398; --orange:#F49D2C; --purple:#8B4FC9; --magenta:#E0447C;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+    --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121831; --surface:#1A2244; --ink:#EEF0F8; --ink-soft:#AAB2D4; --rule:#2C3766;
+  --code-bg:#0C1126; --code-ink:#E9ECF7; --code-dim:#7D87AE;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;margin:0;letter-spacing:-.01em}
+.src{color:var(--ink-soft);font-size:.95rem;margin:0}
+.nav{font-size:.95rem}
+.nav a{color:var(--ink);font-weight:700}
+h2{font-size:1.2rem;margin:0 0 10px}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.intro{margin:0 0 24px}
+.cards{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+.cards li{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.cards .tag{font:600 .78rem "JetBrains Mono",monospace;color:var(--teal);text-transform:uppercase;letter-spacing:.04em}
+.cards h3{margin:0;font-size:1.15rem}
+.cards p{margin:0;color:var(--ink-soft);font-size:.95rem;flex:1}
+.cards a.go{display:inline-block;margin-top:4px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;border-radius:10px;padding:9px 14px;text-align:center}
+.note{margin-top:26px;border-left:4px solid var(--purple);padding:10px 16px;background:var(--surface);border-radius:0 12px 12px 0}
+.note h3{margin:0 0 6px;color:var(--purple);font-size:1rem}
+.note p{margin:0 0 8px}
+.note p:last-child{margin-bottom:0}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--bg);padding:1px 5px;border-radius:5px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header><h1>Early Finishers</h1><p class="nav"><a href="../index.html">&larr; Back to Code Cards</a></p></header>
+
+<p class="intro panel">Done before everyone else? Good &mdash; here's more. These activities use the same ideas from the Unit 2 videos (nodes, scenes, <code>CharacterBody2D</code>, signals, variables, functions) in a different way, so you can check whether you actually understand them or just followed along. No video needed. Work through any of them in any order.</p>
+
+<ul class="cards">
+<li><span class="tag">Debugging</span><h3>Debugging Scavenger Hunt</h3><p>Nine real symptoms. For each one you predict the cause, then open the actual Code Card and flip its real "Break it on purpose" switch to check yourself &mdash; no fake code, the real sandboxes.</p><a class="go" href="debug.html">Start the hunt &rarr;</a></li>
+<li><span class="tag">Sequencing</span><h3>Code Order</h3><p>Five real scripts, scrambled into the wrong order. Put the lines back in the order Godot needs to run them &mdash; this is the order that actually matters, not just the look of the code.</p><a class="go" href="code-order.html">Start ordering &rarr;</a></li>
+<li><span class="tag">Vocabulary</span><h3>Crossword</h3><p>17 words every Godot developer in this class should know cold &mdash; node, signal, velocity, collision, and more. Clues describe what the thing does, not just its name.</p><a class="go" href="crossword.html">Start the crossword &rarr;</a></li>
+<li><span class="tag">Bonus card</span><h3>Loops, preload &amp; instantiate</h3><p>A full Code Card, built the same way as the others &mdash; click-through code, a live sandbox, break-it switches &mdash; for the for-loop pattern used to spawn many objects at once.</p><a class="go" href="../loops.html" target="_blank" rel="noopener">Open the card &rarr;</a></li>
+</ul>
+
+<div class="note"><h3>Where these ideas come from</h3>
+<p>The Loops card and one of the Code Order puzzles come from the <strong>Zenva Godot 4 Mini-Projects</strong> videos some of you are using as enrichment material &mdash; specifically the Star System with Loops lesson. If you've watched it, you'll recognize the pattern: it's the same idea, just written for a 2D scene instead of 3D.</p>
+<p>Finished everything here and still have time? Open the Zenva Mini-Projects course files and try rebuilding the Star System with Loops project from memory, without re-watching the video.</p>
+</div>
+
+</div></body></html>
